@@ -529,7 +529,7 @@
                 </div>
 
                 <!-- ================= GRÁFICO 2: BARRAS INTERANUAL DE AÑOS CONSECUTIVOS ================= -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all">                
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">                
                     <div>                    
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 flex-wrap sm:flex-nowrap gap-3">                        
                             <h3 id="titleChartMensual" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Casos por Año</h3>                        
@@ -546,22 +546,23 @@
                     </div>                
                 </div>
 
-                <!-- ================= GRÁFICO 3: CURVA S.E. ================= -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all">                
-                    <div>                    
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 flex-wrap sm:flex-nowrap gap-3">                        
-                            <h3 id="titleChartSemanal" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Curva S.E</h3>                        
+                <!-- ================= GRÁFICO 3: CURVA EPIDEMIOLÓGICA SEMANAL ================= -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 flex-wrap sm:flex-nowrap gap-3">
+                            <h3 id="titleChartSemanal" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Curva Epidemiológica Semanal - Notificados vs Confirmados</h3>
                             <div class="flex flex-col items-start sm:items-end gap-1.5">
-                                <span class="text-[9px] font-black text-amber-700 bg-amber-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-amber-250 shadow-sm">Monitoreo Semanal</span>
-                                <span id="chartSemanalTotal" class="text-[10px] font-black text-amber-850 bg-amber-100 border border-amber-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
+                                <span class="text-[9px] font-black text-amber-700 bg-amber-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-amber-200 shadow-sm">Notificados (barras) vs Confirmados (línea)</span>
+                                <span id="chartSemanalTotal" class="text-[10px] font-black text-amber-800 bg-amber-100 border border-amber-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
                                     Cargando...
                                 </span>
                             </div>
-                        </div>                    
-                        <div class="relative h-56 w-full flex items-center justify-center mt-2">                        
-                            <canvas id="chartSemanal"></canvas>                    
-                        </div>                
-                    </div>                
+                        </div>
+                        <div class="relative h-80 w-full mt-2">
+                            <canvas id="chartSemanal"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Semana Epidemiológica · <span id="chartSemanalDetalle"></span></p>
                 </div>
 
                 <!-- ================= GRÁFICO 4: TIPO DE EXÁMENES ================= -->
@@ -638,7 +639,7 @@
                 </div>
 
                 <!-- ================= GRÁFICO 8: CLASIFICACIÓN DE NOTIFICADOS ================= -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">
                     <div>
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">
                             <h3 id="titleChartClasificacion" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Clasificación de Notificados - 2024 vs 2025 vs 2026</h3>
@@ -653,14 +654,14 @@
                             <canvas id="chartClasificacion"></canvas>
                         </div>
                     </div>
-                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Porcentaje sobre el total notificado de cada año · <span id="chartClasificacionDetalle"></span></p>
+                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Conteo por año · <span id="chartClasificacionDetalle"></span></p>
                 </div>
 
-                <!-- ================= GRÁFICO 9: HOSPITALIZADOS CONFIRMADOS ================= -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all">
+                <!-- ================= GRÁFICO 9: HOSPITALIZADOS vs CONFIRMADOS POR SEMANA ================= -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">
                     <div>
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">
-                            <h3 id="titleChartHospitalizados" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Hospitalizados Confirmados - 2024 vs 2025 vs 2026</h3>
+                            <h3 id="titleChartHospitalizados" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Hospitalizados vs Confirmados por Semana</h3>
                             <div class="flex flex-col items-start sm:items-end gap-1.5">
                                 <span class="text-[9px] font-black text-red-700 bg-red-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-red-200 shadow-sm">Hospitalización</span>
                                 <span id="chartHospitalizadosTotal" class="text-[10px] font-black text-red-800 bg-red-100 border border-red-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
@@ -668,11 +669,11 @@
                                 </span>
                             </div>
                         </div>
-                        <div class="relative h-64 w-full mt-2">
+                        <div class="relative h-72 w-full mt-2">
                             <canvas id="chartHospitalizados"></canvas>
                         </div>
                     </div>
-                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Solo casos con clasificación Confirmado y fecha de hospitalización registrada (fecha_hos)</p>
+                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Solo casos Confirmados con fecha de hospitalización (fecha_hos) · <span id="chartHospitalizadosDetalle"></span></p>
                 </div>
             </section>
 
@@ -3819,16 +3820,20 @@
             // Si se elige un año puntual, los gráficos muestran solo ese año.
             const filasComparativas = filteredData.filter(d => aniosGrafico.includes(d.ano));
             const colorDeAnio = (yr) => COLORES_ANIO[yr] || COLOR_ANIO_DEFAULT;
+            // Año mostrado en el grafico 9 (Hospitalizados vs Confirmados por semana): en comparativo se usa el año mas reciente con datos
+            const anioSerieHosp = esComparativo
+                ? (aniosGrafico.slice().reverse().find(yr => filasComparativas.some(d => d.ano === yr)) || aniosGrafico[aniosGrafico.length - 1])
+                : aniosGrafico[0];
 
             document.getElementById("titleChartTrianual").innerHTML = `<i class="fa-solid fa-chart-line text-[#10b981]"></i> Comparativa Interanual de Curvas de Tendencias - ${rangoTexto}`;
             document.getElementById("titleChartMensual").innerText = `Casos por Año - ${esComparativo ? "2024, 2025 y 2026" : `Año ${filterYearVal}`}`;
-            document.getElementById("titleChartSemanal").innerText = `Curva S.E Comparativa - ${rangoTexto}`;
+            document.getElementById("titleChartSemanal").innerText = `Curva Epidemiológica Semanal - Notificados vs Confirmados - ${rangoTexto}`;
             document.getElementById("titleChartPatogenos").innerText = `Tipo De Exámenes por Año - ${rangoTexto}`;
             document.getElementById("titleChartResultados").innerText = `Resultados Clínicos por Año - ${rangoTexto}`;
             document.getElementById("titleChartSectores").innerText = `Casos por Sector por Año - ${rangoTexto}`;
             document.getElementById("titleChartEdadSexo").innerText = `Perfil por Edad y Sexo - ${rangoTexto}`;
             document.getElementById("titleChartClasificacion").innerText = `Clasificación de Notificados - ${rangoTexto}`;
-            document.getElementById("titleChartHospitalizados").innerText = `Hospitalizados Confirmados - ${rangoTexto}`;
+            document.getElementById("titleChartHospitalizados").innerText = `Hospitalizados vs Confirmados por Semana - ${rangoTexto}`;
 
             const chartTotalBadge = document.getElementById("chartTotalBadge");
             if (chartTotalBadge) {
@@ -3935,55 +3940,113 @@
                 }
             } catch(err) { console.warn("Gráfico 2: ", err); }
 
-            // ---------- GRÁFICO 3: CURVA S.E. COMPARATIVA 2024 vs 2025 vs 2026 ----------
+            // ---------- GRÁFICO 3: CURVA EPIDEMIOLÓGICA SEMANAL - NOTIFICADOS (BARRAS) vs CONFIRMADOS (LÍNEA) ----------
             try {
                 const canvas = document.getElementById('chartSemanal');
                 if (canvas) {
-                    const maxSem = 52;
-                    const semanas = Array.from({ length: maxSem }, (_, i) => i + 1);
-                    const datasetsSemanales = aniosGrafico.map(yr => {
-                        const color = colorDeAnio(yr);
-                        const conteo = Array(maxSem).fill(0);
-                        filasComparativas.forEach(d => {
-                            if (d.ano === yr && d.sem >= 1 && d.sem <= maxSem) conteo[d.sem - 1]++;
-                        });
-                        return {
-                            label: `Año ${yr}`,
-                            data: conteo,
-                            borderColor: color,
-                            backgroundColor: esComparativo ? 'transparent' : 'rgba(10, 76, 65, 0.05)',
-                            fill: !esComparativo,
-                            tension: 0.3,
-                            borderWidth: 2,
-                            pointRadius: esComparativo ? 0 : 2,
-                            pointHoverRadius: 4,
-                            pointBackgroundColor: color
-                        };
+                    const totalSemanas = 52;
+                    const etiquetasSemana = [];
+                    aniosGrafico.forEach(yr => {
+                        for (let w = 1; w <= totalSemanas; w++) etiquetasSemana.push({ yr: yr, w: w });
                     });
 
-                    const totalSemanasVal = filasComparativas.filter(d => d.sem >= 1 && d.sem <= maxSem).length;
+                    const idxSemana = (yr, w) => aniosGrafico.indexOf(yr) * totalSemanas + (w - 1);
+                    const notificadosSemana = Array(etiquetasSemana.length).fill(0);
+                    const confirmadosSemana = Array(etiquetasSemana.length).fill(0);
+                    const resumenAnual = {};
+                    aniosGrafico.forEach(yr => { resumenAnual[yr] = { notif: 0, conf: 0 }; });
+
+                    filasComparativas.forEach(d => {
+                        if (!resumenAnual[d.ano]) return;
+                        resumenAnual[d.ano].notif++;
+                        if (d.estado === "POSITIVO") resumenAnual[d.ano].conf++;
+                        if (d.sem >= 1 && d.sem <= totalSemanas) {
+                            const pos = idxSemana(d.ano, d.sem);
+                            notificadosSemana[pos]++;
+                            if (d.estado === "POSITIVO") confirmadosSemana[pos]++;
+                        }
+                    });
+
+                    const totalNotificados = aniosGrafico.reduce((acc, yr) => acc + resumenAnual[yr].notif, 0);
+                    const totalConfirmados = aniosGrafico.reduce((acc, yr) => acc + resumenAnual[yr].conf, 0);
+
                     const labelTotalSemanal = document.getElementById("chartSemanalTotal");
                     if (labelTotalSemanal) {
-                        labelTotalSemanal.textContent = `TOTAL S.E. ACTIVAS ${etiquetaBadge}: ${totalSemanasVal} CASOS`;
+                        labelTotalSemanal.textContent = `NOTIFICADOS ${etiquetaBadge}: ${totalNotificados} | CONFIRMADOS: ${totalConfirmados}`;
+                    }
+                    const detalleSemanal = document.getElementById("chartSemanalDetalle");
+                    if (detalleSemanal) {
+                        detalleSemanal.textContent = aniosGrafico.map(yr => `${yr}: ${resumenAnual[yr].notif} notif. / ${resumenAnual[yr].conf} conf.`).join(" · ");
                     }
 
                     if (chartSemanalInstance) chartSemanalInstance.destroy();
                     chartSemanalInstance = new Chart(canvas.getContext('2d'), {
-                        type: 'line',
+                        type: 'bar',
                         data: {
-                            labels: semanas.map(s => `SE ${s}`),
-                            datasets: datasetsSemanales
+                            labels: etiquetasSemana.map(x => `Año ${x.yr} · SE ${x.w}`),
+                            datasets: [
+                                {
+                                    type: 'bar',
+                                    label: 'Notificados',
+                                    data: notificadosSemana,
+                                    backgroundColor: '#2563eb',
+                                    hoverBackgroundColor: '#1d4ed8',
+                                    borderRadius: 2,
+                                    categoryPercentage: 0.92,
+                                    barPercentage: 1.0,
+                                    order: 2
+                                },
+                                {
+                                    type: 'line',
+                                    label: 'Confirmados',
+                                    data: confirmadosSemana,
+                                    borderColor: '#dc2626',
+                                    backgroundColor: '#dc2626',
+                                    borderWidth: 2,
+                                    pointRadius: 0,
+                                    pointHoverRadius: 3,
+                                    tension: 0.25,
+                                    fill: false,
+                                    order: 1
+                                }
+                            ]
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
                             interaction: { mode: 'index', intersect: false },
                             plugins: {
-                                legend: { display: esComparativo, position: 'bottom', labels: { boxWidth: 12, font: { size: 10 }, usePointStyle: true } }
+                                legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 }, usePointStyle: true } },
+                                tooltip: {
+                                    callbacks: {
+                                        title: (items) => {
+                                            if (!items.length) return '';
+                                            const x = etiquetasSemana[items[0].dataIndex];
+                                            return `Año ${x.yr} · Semana Epidemiológica ${x.w}`;
+                                        }
+                                    }
+                                }
                             },
                             scales: {
-                                y: { beginAtZero: true, ticks: { precision: 0 } },
-                                x: { ticks: { autoSkip: true, maxTicksLimit: 14, font: { size: 9 } } }
+                                x: {
+                                    ticks: {
+                                        autoSkip: false,
+                                        maxRotation: 0,
+                                        font: { size: 8 },
+                                        callback: function(value, index) {
+                                            const x = etiquetasSemana[index];
+                                            if (!x) return '';
+                                            if (x.w === 1) return esComparativo ? `Año ${x.yr}` : `Año ${x.yr} · SE 1`;
+                                            const paso = esComparativo ? 8 : 4;
+                                            return ((x.w - 1) % paso === 0) ? `SE ${x.w}` : '';
+                                        }
+                                    }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: { precision: 0 },
+                                    title: { display: true, text: 'N° de casos', font: { size: 9 } }
+                                }
                             }
                         }
                     });
@@ -4213,7 +4276,7 @@
                 }
             } catch(err) { console.warn("Gráfico 7: ", err); }
 
-            // ---------- GRÁFICO 8: CLASIFICACIÓN DE NOTIFICADOS POR AÑO ----------
+            // ---------- GRÁFICO 8: CLASIFICACIÓN DE NOTIFICADOS POR AÑO (CONFIRMADOS / DESCARTADOS / PROBABLES) ----------
             try {
                 const canvas = document.getElementById('chartClasificacion');
                 if (canvas) {
@@ -4223,9 +4286,9 @@
                         const c = clasPorAnio[d.ano];
                         if (!c) return;
                         c.total++;
-                        if (d.estado === "POSITIVO") c.conf++;
+                        if (d.estado === "POSITIVO" || d.estado === "CONFIRMADO") c.conf++;
                         else if (d.estado === "NEGATIVO" || d.estado === "DESCARTADO") c.desc++;
-                        else if (d.estado === "PENDIENTE") c.prob++;
+                        else if (d.estado === "PENDIENTE" || d.estado === "PROBABLE") c.prob++;
                     });
 
                     const totalNotificados = aniosGrafico.reduce((acc, yr) => acc + clasPorAnio[yr].total, 0);
@@ -4242,20 +4305,30 @@
                         detalleClasificacion.textContent = `Confirmados: ${totalConfirmados} · Descartados: ${totalDescartados} · Probables: ${totalProbables}`;
                     }
 
-                    const porcentajeClas = (key) => aniosGrafico.map(yr => {
-                        const c = clasPorAnio[yr];
-                        return c.total > 0 ? (c[key] / c.total * 100) : 0;
-                    });
-
                     if (chartClasificacionInstance) chartClasificacionInstance.destroy();
                     chartClasificacionInstance = new Chart(canvas.getContext('2d'), {
                         type: 'bar',
                         data: {
                             labels: aniosGrafico.map(yr => `Año ${yr}`),
                             datasets: [
-                                { label: 'Confirmados', data: porcentajeClas('conf'), backgroundColor: '#ef4444', borderColor: '#ffffff', borderWidth: 1, borderRadius: 3 },
-                                { label: 'Descartados', data: porcentajeClas('desc'), backgroundColor: '#10b981', borderColor: '#ffffff', borderWidth: 1, borderRadius: 3 },
-                                { label: 'Probables', data: porcentajeClas('prob'), backgroundColor: '#f59e0b', borderColor: '#ffffff', borderWidth: 1, borderRadius: 3 }
+                                {
+                                    label: 'Confirmados',
+                                    data: aniosGrafico.map(yr => clasPorAnio[yr].conf),
+                                    backgroundColor: '#2563eb',
+                                    borderRadius: 4
+                                },
+                                {
+                                    label: 'Descartados',
+                                    data: aniosGrafico.map(yr => clasPorAnio[yr].desc),
+                                    backgroundColor: '#ef4444',
+                                    borderRadius: 4
+                                },
+                                {
+                                    label: 'Probables',
+                                    data: aniosGrafico.map(yr => clasPorAnio[yr].prob),
+                                    backgroundColor: '#9ca3af',
+                                    borderRadius: 4
+                                }
                             ]
                         },
                         options: {
@@ -4268,61 +4341,135 @@
                                     callbacks: {
                                         label: (ctx) => {
                                             const yr = aniosGrafico[ctx.dataIndex];
-                                            const key = ctx.datasetIndex === 0 ? 'conf' : (ctx.datasetIndex === 1 ? 'desc' : 'prob');
-                                            const conteo = clasPorAnio[yr] ? clasPorAnio[yr][key] : 0;
-                                            return ` ${ctx.dataset.label}: ${conteo} (${ctx.parsed.y.toFixed(1)}%)`;
+                                            const total = clasPorAnio[yr] ? clasPorAnio[yr].total : 0;
+                                            const pct = total > 0 ? (ctx.parsed.y / total * 100).toFixed(1) : '0.0';
+                                            return ` ${ctx.dataset.label}: ${ctx.parsed.y} (${pct}%)`;
                                         }
                                     }
                                 }
                             },
                             scales: {
-                                x: { stacked: true, ticks: { font: { size: 10 } } },
-                                y: { stacked: true, beginAtZero: true, max: 100, ticks: { callback: (v) => v + '%' } }
+                                x: { ticks: { font: { size: 10 } } },
+                                y: { beginAtZero: true, ticks: { precision: 0 } }
                             }
                         }
                     });
                 }
             } catch(err) { console.warn("Gráfico 8: ", err); }
 
-            // ---------- GRÁFICO 9: HOSPITALIZADOS CONFIRMADOS POR AÑO ----------
+            // ---------- GRÁFICO 9: HOSPITALIZADOS CONFIRMADOS vs CONFIRMADOS POR SEMANA EPIDEMIOLÓGICA ----------
             try {
                 const canvas = document.getElementById('chartHospitalizados');
                 if (canvas) {
-                    const hospPorAnio = aniosGrafico.map(yr => filasComparativas.filter(d => d.ano === yr && d.estado === "POSITIVO" && d.hospitalizado).length);
-                    const totalHosp = hospPorAnio.reduce((acc, curr) => acc + curr, 0);
+                    const totalSemanasHosp = 52;
+                    const confirmadosSemanaHosp = Array(totalSemanasHosp).fill(0);
+                    const hospitalizadosSemana = Array(totalSemanasHosp).fill(0);
+                    filasComparativas.forEach(d => {
+                        if (d.ano !== anioSerieHosp || d.sem < 1 || d.sem > totalSemanasHosp) return;
+                        if (d.estado === "POSITIVO") {
+                            confirmadosSemanaHosp[d.sem - 1]++;
+                            if (d.hospitalizado) hospitalizadosSemana[d.sem - 1]++;
+                        }
+                    });
+
+                    const filasAnioHosp = filasComparativas.filter(d => d.ano === anioSerieHosp);
+                    const totalConfirmadosAnio = filasAnioHosp.filter(d => d.estado === "POSITIVO").length;
+                    const totalHospAnio = filasAnioHosp.filter(d => d.estado === "POSITIVO" && d.hospitalizado).length;
 
                     const labelTotalHosp = document.getElementById("chartHospitalizadosTotal");
                     if (labelTotalHosp) {
-                        labelTotalHosp.textContent = `HOSPITALIZADOS ${etiquetaBadge}: ${totalHosp} CASOS`;
+                        labelTotalHosp.textContent = `AÑO ${anioSerieHosp} · CONFIRMADOS: ${totalConfirmadosAnio} | HOSPITALIZADOS: ${totalHospAnio}`;
                     }
+                    const detalleHosp = document.getElementById("chartHospitalizadosDetalle");
+                    if (detalleHosp) {
+                        if (esComparativo) {
+                            const totalesPorAnio = ANIOS_COMPARATIVOS.map(yr => {
+                                const h = filasComparativas.filter(d => d.ano === yr && d.estado === "POSITIVO" && d.hospitalizado).length;
+                                return `${yr}: ${h}`;
+                            });
+                            detalleHosp.textContent = `Año mostrado: ${anioSerieHosp} (elige un año en el filtro para ver otro) · Hospitalizados confirmados por año → ${totalesPorAnio.join(" · ")}`;
+                        } else {
+                            detalleHosp.textContent = `Año ${anioSerieHosp}`;
+                        }
+                    }
+
+                    const mesesCorte = [
+                        { w: 1, m: 'Ene' }, { w: 5, m: 'Feb' }, { w: 9, m: 'Mar' }, { w: 14, m: 'Abr' },
+                        { w: 18, m: 'May' }, { w: 22, m: 'Jun' }, { w: 27, m: 'Jul' }, { w: 31, m: 'Ago' },
+                        { w: 36, m: 'Sep' }, { w: 40, m: 'Oct' }, { w: 45, m: 'Nov' }, { w: 49, m: 'Dic' }
+                    ];
 
                     if (chartHospitalizadosInstance) chartHospitalizadosInstance.destroy();
                     chartHospitalizadosInstance = new Chart(canvas.getContext('2d'), {
                         type: 'bar',
                         data: {
-                            labels: aniosGrafico.map(yr => `Año ${yr}`),
-                            datasets: [{
-                                label: 'Hospitalizados confirmados',
-                                data: hospPorAnio,
-                                backgroundColor: aniosGrafico.map(yr => colorDeAnio(yr)),
-                                borderRadius: 8,
-                                borderWidth: 1,
-                                borderColor: '#014d3a'
-                            }]
+                            labels: Array.from({ length: totalSemanasHosp }, (_, i) => `SE ${i + 1}`),
+                            datasets: [
+                                {
+                                    label: 'Confirmados',
+                                    data: confirmadosSemanaHosp,
+                                    backgroundColor: '#f59e0b',
+                                    borderRadius: 2,
+                                    yAxisID: 'y',
+                                    order: 2
+                                },
+                                {
+                                    label: 'Hospitalizados confirmados',
+                                    data: hospitalizadosSemana,
+                                    backgroundColor: '#2563eb',
+                                    borderRadius: 2,
+                                    yAxisID: 'y1',
+                                    order: 1
+                                }
+                            ]
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
                             plugins: {
-                                legend: { display: false },
-                                tooltip: { callbacks: { label: (ctx) => ` ${ctx.parsed.y} hospitalizados confirmados` } }
+                                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 }, usePointStyle: true } },
+                                tooltip: {
+                                    callbacks: {
+                                        title: (items) => items.length ? `Año ${anioSerieHosp} · Semana Epidemiológica ${items[0].dataIndex + 1}` : ''
+                                    }
+                                }
                             },
-                            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                            scales: {
+                                x: {
+                                    ticks: {
+                                        autoSkip: false,
+                                        maxRotation: 0,
+                                        font: { size: 8 },
+                                        callback: function(value, index) {
+                                            const w = index + 1;
+                                            const corte = mesesCorte.find(c => c.w === w);
+                                            return corte ? `${corte.m}\nSE ${w}` : '';
+                                        }
+                                    }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    position: 'left',
+                                    ticks: { precision: 0 },
+                                    title: { display: true, text: 'Confirmados', font: { size: 9 } }
+                                },
+                                y1: {
+                                    beginAtZero: true,
+                                    position: 'right',
+                                    suggestedMax: 3,
+                                    ticks: { precision: 0 },
+                                    grid: { drawOnChartArea: false },
+                                    title: { display: true, text: 'Hospitalizados confirmados', font: { size: 9 } }
+                                }
+                            }
                         }
                     });
                 }
             } catch(err) { console.warn("Gráfico 9: ", err); }
         }
+
+        function renderSummaryTable() {        }
 
         function renderSummaryTable() {
             const tbody = document.getElementById("summaryTableBody");
