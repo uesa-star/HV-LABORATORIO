@@ -528,24 +528,6 @@
                     <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Comparativa de curvas mensuales 2024, 2025 y 2026 por año (sincronizada con los demás filtros)</p>            
                 </div>
 
-                <!-- ================= GRÁFICO 2: BARRAS INTERANUAL DE AÑOS CONSECUTIVOS ================= -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">                
-                    <div>                    
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 flex-wrap sm:flex-nowrap gap-3">                        
-                            <h3 id="titleChartMensual" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Casos por Año</h3>                        
-                            <div class="flex flex-col items-start sm:items-end gap-1.5">
-                                <span class="text-[9px] font-black text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-emerald-250 shadow-sm">Vigilancia de Series</span>
-                                <span id="chartMensualTotal" class="text-[10px] font-black text-emerald-850 bg-emerald-100 border border-emerald-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
-                                    Cargando...
-                                </span>
-                            </div>
-                        </div>                    
-                        <div class="relative h-56 w-full flex items-center justify-center mt-2">                        
-                            <canvas id="chartMensual"></canvas>                    
-                        </div>                
-                    </div>                
-                </div>
-
                 <!-- ================= GRÁFICO 3: CURVA EPIDEMIOLÓGICA SEMANAL ================= -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">
                     <div>
@@ -563,6 +545,43 @@
                         </div>
                     </div>
                     <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Semana Epidemiológica · <span id="chartSemanalDetalle"></span></p>
+                </div>
+
+                <!-- ================= GRÁFICO 2: BARRAS INTERANUAL DE AÑOS CONSECUTIVOS ================= -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all">                
+                    <div>                    
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 flex-wrap sm:flex-nowrap gap-3">                        
+                            <h3 id="titleChartMensual" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Casos por Año</h3>                        
+                            <div class="flex flex-col items-start sm:items-end gap-1.5">
+                                <span class="text-[9px] font-black text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-emerald-250 shadow-sm">Vigilancia de Series</span>
+                                <span id="chartMensualTotal" class="text-[10px] font-black text-emerald-850 bg-emerald-100 border border-emerald-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
+                                    Cargando...
+                                </span>
+                            </div>
+                        </div>                    
+                        <div class="relative h-56 w-full flex items-center justify-center mt-2">                        
+                            <canvas id="chartMensual"></canvas>                    
+                        </div>                
+                    </div>                
+                </div>
+
+                <!-- ================= GRÁFICO 7: PIRÁMIDE POBLACIONAL POR EDAD Y SEXO ================= -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">
+                            <h3 id="titleChartEdadSexo" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Pirámide Poblacional por Edad y Sexo - 2024 vs 2025 vs 2026</h3>
+                            <div class="flex flex-col items-start sm:items-end gap-1.5">
+                                <span class="text-[9px] font-black text-sky-700 bg-sky-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-sky-200 shadow-sm">Pirámide Poblacional</span>
+                                <span id="chartEdadSexoTotal" class="text-[10px] font-black text-sky-800 bg-sky-100 border border-sky-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
+                                    Cargando...
+                                </span>
+                            </div>
+                        </div>
+                        <div class="relative h-80 w-full mt-2">
+                            <canvas id="chartEdadSexo"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Izquierda: Femenino · Derecha: Masculino · (edad convertida a años desde días/meses)</p>
                 </div>
 
                 <!-- ================= GRÁFICO 4: TIPO DE EXÁMENES ================= -->
@@ -599,43 +618,6 @@
                             <canvas id="chartResultados"></canvas>                    
                         </div>                
                     </div>                
-                </div>
-
-                <!-- ================= GRÁFICO 6: CASOS POR SECTOR ================= -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">                
-                    <div>                    
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">                        
-                            <h3 id="titleChartSectores" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Casos por Sector</h3>                        
-                            <div class="flex flex-col items-start sm:items-end gap-1.5">
-                                <span class="text-[9px] font-black text-purple-700 bg-purple-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-purple-250 shadow-sm">Focos Territoriales</span>
-                                <span id="chartSectoresTotal" class="text-[10px] font-black text-purple-850 bg-purple-100 border border-purple-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
-                                    Cargando...
-                                </span>
-                            </div>
-                        </div>                    
-                        <div class="relative h-64 w-full flex items-center justify-center mt-2">                        
-                            <canvas id="chartSectores"></canvas>                    
-                        </div>                
-                    </div>                
-                </div>
-
-                <!-- ================= GRÁFICO 7: PERFIL POR EDAD Y SEXO ================= -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">
-                    <div>
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">
-                            <h3 id="titleChartEdadSexo" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Perfil por Edad y Sexo - 2024 vs 2025 vs 2026</h3>
-                            <div class="flex flex-col items-start sm:items-end gap-1.5">
-                                <span class="text-[9px] font-black text-sky-700 bg-sky-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-sky-200 shadow-sm">Perfil Demográfico</span>
-                                <span id="chartEdadSexoTotal" class="text-[10px] font-black text-sky-800 bg-sky-100 border border-sky-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
-                                    Cargando...
-                                </span>
-                            </div>
-                        </div>
-                        <div class="relative h-72 w-full mt-2">
-                            <canvas id="chartEdadSexo"></canvas>
-                        </div>
-                    </div>
-                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Distribución de casos por grupo de edad y sexo (edad convertida a años desde días/meses)</p>
                 </div>
 
                 <!-- ================= GRÁFICO 8: CLASIFICACIÓN DE NOTIFICADOS ================= -->
@@ -675,7 +657,25 @@
                     </div>
                     <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Solo casos Confirmados con fecha de hospitalización (fecha_hos) · <span id="chartHospitalizadosDetalle"></span></p>
                 </div>
-            </section>
+
+                <!-- ================= GRÁFICO 6: CASOS POR SECTOR ================= -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">                
+                    <div>                    
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">                        
+                            <h3 id="titleChartSectores" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Casos por Sector</h3>                        
+                            <div class="flex flex-col items-start sm:items-end gap-1.5">
+                                <span class="text-[9px] font-black text-purple-700 bg-purple-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-purple-250 shadow-sm">Focos Territoriales</span>
+                                <span id="chartSectoresTotal" class="text-[10px] font-black text-purple-850 bg-purple-100 border border-purple-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
+                                    Cargando...
+                                </span>
+                            </div>
+                        </div>                    
+                        <div class="relative h-64 w-full flex items-center justify-center mt-2">                        
+                            <canvas id="chartSectores"></canvas>                    
+                        </div>                
+                    </div>                
+                </div>
+</section>
 
             <!-- ================= 5. KARDEX CLÍNICO INDIVIDUALIZADO (HISTORIAL PROTEGIDO) ================= -->
             <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow relative min-h-[300px]">
@@ -3831,7 +3831,7 @@
             document.getElementById("titleChartPatogenos").innerText = `Tipo De Exámenes por Año - ${rangoTexto}`;
             document.getElementById("titleChartResultados").innerText = `Resultados Clínicos por Año - ${rangoTexto}`;
             document.getElementById("titleChartSectores").innerText = `Casos por Sector por Año - ${rangoTexto}`;
-            document.getElementById("titleChartEdadSexo").innerText = `Perfil por Edad y Sexo - ${rangoTexto}`;
+            document.getElementById("titleChartEdadSexo").innerText = `Pirámide Poblacional por Edad y Sexo - ${rangoTexto}`;
             document.getElementById("titleChartClasificacion").innerText = `Clasificación de Notificados - ${rangoTexto}`;
             document.getElementById("titleChartHospitalizados").innerText = `Hospitalizados vs Confirmados por Semana - ${rangoTexto}`;
 
@@ -4206,11 +4206,12 @@
                 }
             } catch(err) { console.warn("Gráfico 6: ", err); }
 
-            // ---------- GRÁFICO 7: PERFIL POR EDAD Y SEXO ----------
+            // ---------- GRÁFICO 7: PIRÁMIDE POBLACIONAL POR EDAD Y SEXO ----------
             try {
                 const canvas = document.getElementById('chartEdadSexo');
                 if (canvas) {
-                    const gruposEdad = ['< 1 año', '1-4 años', '5-11 años', '12-17 años', '18-29 años', '30-59 años', '60+ años', 'Sin dato'];
+                    // Orden de arriba hacia abajo: el grupo mas joven queda en la base de la piramide
+                    const gruposEdad = ['Sin dato', '60+ años', '30-59 años', '18-29 años', '12-17 años', '5-11 años', '1-4 años', '< 1 año'];
                     const grupoDeEdad = (edadAnios) => {
                         if (edadAnios === null || edadAnios === undefined || isNaN(edadAnios)) return 'Sin dato';
                         if (edadAnios < 1) return '< 1 año';
@@ -4239,6 +4240,11 @@
                         labelTotalEdadSexo.textContent = `TOTAL ${etiquetaBadge}: ${totalEdadSexo} CASOS (F: ${totalF} | M: ${totalM})`;
                     }
 
+                    // Escala simetrica en el eje X: Femenino a la izquierda (valores negativos), Masculino a la derecha (positivos)
+                    const maxConteo = Math.max(1, ...gruposConDatos.map(g => Math.max(conteoEdadSexo.F[g], conteoEdadSexo.M[g])));
+                    const pasoEscala = maxConteo <= 10 ? 2 : maxConteo <= 30 ? 5 : maxConteo <= 80 ? 10 : maxConteo <= 200 ? 25 : 50;
+                    const maxEscala = Math.ceil((maxConteo * 1.08) / pasoEscala) * pasoEscala;
+
                     if (chartEdadSexoInstance) chartEdadSexoInstance.destroy();
                     chartEdadSexoInstance = new Chart(canvas.getContext('2d'), {
                         type: 'bar',
@@ -4247,15 +4253,21 @@
                             datasets: [
                                 {
                                     label: 'Femenino',
-                                    data: gruposConDatos.map(g => conteoEdadSexo.F[g]),
+                                    data: gruposConDatos.map(g => -conteoEdadSexo.F[g]),
                                     backgroundColor: '#ec4899',
-                                    borderRadius: 4
+                                    hoverBackgroundColor: '#db2777',
+                                    borderRadius: 4,
+                                    barPercentage: 0.86,
+                                    categoryPercentage: 0.82
                                 },
                                 {
                                     label: 'Masculino',
                                     data: gruposConDatos.map(g => conteoEdadSexo.M[g]),
                                     backgroundColor: '#3b82f6',
-                                    borderRadius: 4
+                                    hoverBackgroundColor: '#2563eb',
+                                    borderRadius: 4,
+                                    barPercentage: 0.86,
+                                    categoryPercentage: 0.82
                                 }
                             ]
                         },
@@ -4265,11 +4277,39 @@
                             maintainAspectRatio: false,
                             interaction: { mode: 'index', intersect: false },
                             plugins: {
-                                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 }, usePointStyle: true } }
+                                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 }, usePointStyle: true } },
+                                tooltip: {
+                                    callbacks: {
+                                        title: (items) => items.length ? `Edad: ${items[0].label}` : '',
+                                        label: (ctx) => {
+                                            const valor = Math.abs(ctx.parsed.x);
+                                            const totalSexo = ctx.datasetIndex === 0 ? totalF : totalM;
+                                            const pct = totalSexo > 0 ? (valor / totalSexo * 100).toFixed(1) : '0.0';
+                                            return ` ${ctx.dataset.label}: ${valor} casos (${pct}%)`;
+                                        }
+                                    }
+                                }
                             },
                             scales: {
-                                x: { beginAtZero: true, ticks: { precision: 0 } },
-                                y: { ticks: { font: { size: 10 } } }
+                                x: {
+                                    stacked: true,
+                                    min: -maxEscala,
+                                    max: maxEscala,
+                                    grid: {
+                                        color: (ctx) => (ctx.tick && ctx.tick.value === 0) ? '#0f172a' : 'rgba(148,163,184,0.16)',
+                                        lineWidth: (ctx) => (ctx.tick && ctx.tick.value === 0) ? 1.5 : 1
+                                    },
+                                    ticks: {
+                                        maxTicksLimit: 7,
+                                        precision: 0,
+                                        callback: (value) => Math.abs(value)
+                                    }
+                                },
+                                y: {
+                                    stacked: true,
+                                    grid: { display: false },
+                                    ticks: { font: { size: 10 }, color: '#334155' }
+                                }
                             }
                         }
                     });
