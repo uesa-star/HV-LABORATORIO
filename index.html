@@ -639,6 +639,44 @@
                     <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Conteo por año · <span id="chartClasificacionDetalle"></span></p>
                 </div>
 
+                <!-- ================= GRÁFICO 11: CLASIFICACIÓN POR ENFERMEDAD ================= -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">
+                            <h3 id="titleChartEnfClasif" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Clasificación por Enfermedad - 2024 vs 2025 vs 2026</h3>
+                            <div class="flex flex-col items-start sm:items-end gap-1.5">
+                                <span class="text-[9px] font-black text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-indigo-200 shadow-sm">Confirmados / Descartados / Probables</span>
+                                <span id="chartEnfClasifTotal" class="text-[10px] font-black text-indigo-800 bg-indigo-100 border border-indigo-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
+                                    Cargando...
+                                </span>
+                            </div>
+                        </div>
+                        <div class="relative h-72 w-full mt-2">
+                            <canvas id="chartEnfClasif"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Distribución porcentual por enfermedad (top 6) · <span id="chartEnfClasifDetalle"></span></p>
+                </div>
+
+                <!-- ================= GRÁFICO 10: OPORTUNIDAD DE NOTIFICACIÓN ================= -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">
+                            <h3 id="titleChartOportunidad" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Oportunidad de Notificación - 2024 vs 2025 vs 2026</h3>
+                            <div class="flex flex-col items-start sm:items-end gap-1.5">
+                                <span class="text-[9px] font-black text-teal-700 bg-teal-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-teal-200 shadow-sm">Días inicio de síntomas → notificación</span>
+                                <span id="chartOportunidadTotal" class="text-[10px] font-black text-teal-800 bg-teal-100 border border-teal-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
+                                    Cargando...
+                                </span>
+                            </div>
+                        </div>
+                        <div class="relative h-72 w-full mt-2">
+                            <canvas id="chartOportunidad"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Días desde inicio de síntomas (fecha_ini) hasta notificación (fecha_not) · <span id="chartOportunidadDetalle"></span></p>
+                </div>
+
                 <!-- ================= GRÁFICO 9: HOSPITALIZADOS vs CONFIRMADOS POR SEMANA ================= -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">
                     <div>
@@ -658,24 +696,25 @@
                     <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Solo casos Confirmados con fecha de hospitalización (fecha_hos) · <span id="chartHospitalizadosDetalle"></span></p>
                 </div>
 
-                <!-- ================= GRÁFICO 6: CASOS POR SECTOR ================= -->
-                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">                
-                    <div>                    
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">                        
-                            <h3 id="titleChartSectores" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Casos por Sector</h3>                        
+                <!-- ================= GRÁFICO 6: CASOS POR AGRUPACIÓN / SECTOR ================= -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">
+                            <h3 id="titleChartSectores" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Casos por Agrupación / Sector - 2024 vs 2025 vs 2026</h3>
                             <div class="flex flex-col items-start sm:items-end gap-1.5">
-                                <span class="text-[9px] font-black text-purple-700 bg-purple-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-purple-250 shadow-sm">Focos Territoriales</span>
-                                <span id="chartSectoresTotal" class="text-[10px] font-black text-purple-850 bg-purple-100 border border-purple-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
+                                <span class="text-[9px] font-black text-purple-700 bg-purple-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-purple-200 shadow-sm">Focos Territoriales</span>
+                                <span id="chartSectoresTotal" class="text-[10px] font-black text-purple-800 bg-purple-100 border border-purple-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
                                     Cargando...
                                 </span>
                             </div>
-                        </div>                    
-                        <div class="relative h-64 w-full flex items-center justify-center mt-2">                        
-                            <canvas id="chartSectores"></canvas>                    
-                        </div>                
-                    </div>                
+                        </div>
+                        <div class="relative h-64 w-full mt-2">
+                            <canvas id="chartSectores"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Top 6 agrupaciones registradas (NOMBRE_AGRUP) · <span id="chartSectoresDetalle"></span></p>
                 </div>
-</section>
+            </section>
 
             <!-- ================= 5. KARDEX CLÍNICO INDIVIDUALIZADO (HISTORIAL PROTEGIDO) ================= -->
             <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow relative min-h-[300px]">
@@ -1553,6 +1592,8 @@
         let chartEdadSexoInstance = null;
         let chartClasificacionInstance = null;
         let chartHospitalizadosInstance = null;
+        let chartEnfClasifInstance = null;
+        let chartOportunidadInstance = null;
 
         let detectedColumnMap = {};
 
@@ -3502,6 +3543,17 @@
                     throw new Error("El archivo no contiene filas de datos válidas.");
                 }
 
+                // Convierte fechas de la hoja (YYYY-MM-DD 0:00:00 o DD/MM/YYYY) a milisegundos UTC
+                const parseFechaMs = (val) => {
+                    const s = String(val || "").trim();
+                    if (!s) return null;
+                    let m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+                    if (m) return Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+                    m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[-\/](\d{4})/);
+                    if (m) return Date.UTC(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+                    return null;
+                };
+
                 dbRawData = sanitizedRows.map((row, idx) => {
                     let fecha = (getNormalizedValue(row, KEYS_MAP.fecha, "") || "").trim();
                     let anoStr = getNormalizedValue(row, KEYS_MAP.ano, "");
@@ -3603,13 +3655,20 @@
                     const fechaHosRaw = (getNormalizedValue(row, ['fecha_hos', 'fecha_hospitalizacion', 'fechahos', 'fecha_hosp'], "") || "").trim();
                     const hospitalizado = fechaHosRaw !== "" && fechaHosRaw !== "N/A" && fechaHosRaw !== "---";
 
-                    return { id: idx, ano, sem, fecha, hc, diagnostic, estado, apepat, apemat, nombres, nombreCompletoOriginal, edad: edadAnios, sexo, dni, localidad, hospitalizado };
+                    // Pestaña INDIVIDUAL: agrupación/sector real (NOMBRE_AGRUP) y fechas para oportunidad de notificación
+                    const agrupRaw = (getNormalizedValue(row, ['nombre_agrup', 'nombreagrup', 'agrupacion'], "") || "").toUpperCase().trim();
+                    const agrupSector = ["", "N/A", "---", "0", "SIN DATO", "NO ESPECIFICADO"].includes(agrupRaw) ? "" : agrupRaw;
+                    const fechaIniMs = parseFechaMs(getNormalizedValue(row, ['fecha_ini', 'fechaini', 'fecha_inicio', 'fecha_inicio_sintomas'], ""));
+                    const fechaNotMs = parseFechaMs(getNormalizedValue(row, ['fecha_not', 'fechanot', 'fecha_notificacion'], ""));
+
+                    return { id: idx, ano, sem, fecha, hc, diagnostic, estado, apepat, apemat, nombres, nombreCompletoOriginal, edad: edadAnios, sexo, dni, localidad, hospitalizado, agrupSector, fechaIniMs, fechaNotMs };
                 });
 
                 addLog(`Base de datos estructurada con éxito. Total: ${dbRawData.length} registros clínicos.`);
                 calcularMetricasAlertas();
                 buildFiltersDynamic();
                 applyFilters();
+                restaurarFiltrosSiExisten();
 
             } catch (e) {
                 addLog("Error procesando censo: " + e.message, true);
@@ -3830,10 +3889,12 @@
             document.getElementById("titleChartSemanal").innerText = `Curva Epidemiológica Semanal - Notificados vs Confirmados - ${rangoTexto}`;
             document.getElementById("titleChartPatogenos").innerText = `Tipo De Exámenes por Año - ${rangoTexto}`;
             document.getElementById("titleChartResultados").innerText = `Resultados Clínicos por Año - ${rangoTexto}`;
-            document.getElementById("titleChartSectores").innerText = `Casos por Sector por Año - ${rangoTexto}`;
+            document.getElementById("titleChartSectores").innerText = `Casos por Agrupación / Sector - ${rangoTexto}`;
             document.getElementById("titleChartEdadSexo").innerText = `Pirámide Poblacional por Edad y Sexo - ${rangoTexto}`;
             document.getElementById("titleChartClasificacion").innerText = `Clasificación de Notificados - ${rangoTexto}`;
             document.getElementById("titleChartHospitalizados").innerText = `Hospitalizados vs Confirmados por Semana - ${rangoTexto}`;
+            document.getElementById("titleChartEnfClasif").innerText = `Clasificación por Enfermedad - ${rangoTexto}`;
+            document.getElementById("titleChartOportunidad").innerText = `Oportunidad de Notificación - ${rangoTexto}`;
 
             const chartTotalBadge = document.getElementById("chartTotalBadge");
             if (chartTotalBadge) {
@@ -4153,15 +4214,17 @@
                 }
             } catch(err) { console.warn("Gráfico 5: ", err); }
 
-            // ---------- GRÁFICO 6: CASOS POR SECTOR COMPARATIVO POR AÑO ----------
+            // ---------- GRÁFICO 6: CASOS POR AGRUPACIÓN / SECTOR COMPARATIVO POR AÑO ----------
             try {
                 const canvas = document.getElementById('chartSectores');
                 if (canvas) {
                     const sectoresConteo = {};
                     const sectoresPorAnio = {};
                     aniosGrafico.forEach(yr => { sectoresPorAnio[yr] = {}; });
+                    let sinDatoSector = 0;
                     filasComparativas.forEach(d => {
-                        const sector = d.localidad || "VENTANILLA";
+                        const sector = (d.agrupSector || "").toUpperCase().trim();
+                        if (!sector) { sinDatoSector++; return; }
                         sectoresConteo[sector] = (sectoresConteo[sector] || 0) + 1;
                         if (sectoresPorAnio[d.ano]) {
                             sectoresPorAnio[d.ano][sector] = (sectoresPorAnio[d.ano][sector] || 0) + 1;
@@ -4171,22 +4234,30 @@
                     const totalSectoresVal = Object.values(sectoresConteo).reduce((acc, curr) => acc + curr, 0);
                     const labelTotalSectores = document.getElementById("chartSectoresTotal");
                     if (labelTotalSectores) {
-                        labelTotalSectores.textContent = `FOCOS TERRITORIALES ${etiquetaBadge}: ${totalSectoresVal} CASOS`;
+                        labelTotalSectores.textContent = `SECTOR ${etiquetaBadge}: ${totalSectoresVal} CASOS`;
+                    }
+                    const detalleSectores = document.getElementById("chartSectoresDetalle");
+                    if (detalleSectores) {
+                        detalleSectores.textContent = `Sin dato: ${sinDatoSector} casos (no graficados)`;
                     }
 
                     const topSectores = Object.keys(sectoresConteo).sort((a,b) => sectoresConteo[b] - sectoresConteo[a]).slice(0, 6);
+                    const etiquetasSectores = topSectores.length ? topSectores : ["SIN DATO"];
                     const datasetsSectores = aniosGrafico.map(yr => ({
                         label: `Año ${yr}`,
-                        data: topSectores.map(s => (sectoresPorAnio[yr] && sectoresPorAnio[yr][s]) || 0),
+                        data: etiquetasSectores.map(s => (sectoresPorAnio[yr] && sectoresPorAnio[yr][s]) || 0),
                         backgroundColor: colorDeAnio(yr),
                         borderRadius: 4
                     }));
+
+                    // Acorta etiquetas muy largas (el nombre completo se muestra en el tooltip)
+                    const acortarSector = (txt, max = 26) => txt.length > max ? (txt.slice(0, max - 1).trim() + "…") : txt;
 
                     if (chartSectoresInstance) chartSectoresInstance.destroy();
                     chartSectoresInstance = new Chart(canvas.getContext('2d'), {
                         type: 'bar',
                         data: {
-                            labels: topSectores,
+                            labels: etiquetasSectores.map(s => acortarSector(s)),
                             datasets: datasetsSectores
                         },
                         options: {
@@ -4195,7 +4266,12 @@
                             maintainAspectRatio: false,
                             interaction: { mode: 'index', intersect: false },
                             plugins: {
-                                legend: { display: esComparativo, position: 'bottom', labels: { boxWidth: 12, font: { size: 10 }, usePointStyle: true } }
+                                legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 }, usePointStyle: true } },
+                                tooltip: {
+                                    callbacks: {
+                                        title: (items) => items.length ? etiquetasSectores[items[0].dataIndex] : ''
+                                    }
+                                }
                             },
                             scales: {
                                 x: { beginAtZero: true, ticks: { precision: 0 } },
@@ -4507,6 +4583,168 @@
                     });
                 }
             } catch(err) { console.warn("Gráfico 9: ", err); }
+
+            // ---------- GRÁFICO 11: CLASIFICACIÓN POR ENFERMEDAD (CONFIRMADOS / DESCARTADOS / PROBABLES) ----------
+            try {
+                const canvas = document.getElementById('chartEnfClasif');
+                if (canvas) {
+                    const enfMap = {};
+                    filasComparativas.forEach(d => {
+                        const enf = d.diagnostic || "SIN ESPECIFICAR";
+                        if (!enfMap[enf]) enfMap[enf] = { conf: 0, desc: 0, prob: 0, total: 0 };
+                        enfMap[enf].total++;
+                        if (d.estado === "POSITIVO" || d.estado === "CONFIRMADO") enfMap[enf].conf++;
+                        else if (d.estado === "NEGATIVO" || d.estado === "DESCARTADO") enfMap[enf].desc++;
+                        else if (d.estado === "PENDIENTE" || d.estado === "PROBABLE") enfMap[enf].prob++;
+                    });
+                    const topEnf = Object.keys(enfMap).sort((a, b) => enfMap[b].total - enfMap[a].total).slice(0, 6);
+                    const totalTop = topEnf.reduce((acc, e) => acc + enfMap[e].total, 0);
+                    const confTop = topEnf.reduce((acc, e) => acc + enfMap[e].conf, 0);
+                    const descTop = topEnf.reduce((acc, e) => acc + enfMap[e].desc, 0);
+                    const probTop = topEnf.reduce((acc, e) => acc + enfMap[e].prob, 0);
+
+                    const labelTotalEnfClasif = document.getElementById("chartEnfClasifTotal");
+                    if (labelTotalEnfClasif) {
+                        labelTotalEnfClasif.textContent = `TOP ${topEnf.length} ${etiquetaBadge}: ${totalTop} CASOS`;
+                    }
+                    const detalleEnfClasif = document.getElementById("chartEnfClasifDetalle");
+                    if (detalleEnfClasif) {
+                        detalleEnfClasif.textContent = `Confirmados: ${confTop} · Descartados: ${descTop} · Probables: ${probTop}`;
+                    }
+
+                    const pctEnf = (e, key) => enfMap[e].total > 0 ? (enfMap[e][key] / enfMap[e].total * 100) : 0;
+
+                    if (chartEnfClasifInstance) chartEnfClasifInstance.destroy();
+                    chartEnfClasifInstance = new Chart(canvas.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: topEnf.length ? topEnf : ["SIN DATOS"],
+                            datasets: [
+                                { label: 'Confirmados', data: topEnf.map(e => pctEnf(e, 'conf')), backgroundColor: '#2563eb', borderColor: '#ffffff', borderWidth: 1, borderRadius: 3 },
+                                { label: 'Descartados', data: topEnf.map(e => pctEnf(e, 'desc')), backgroundColor: '#ef4444', borderColor: '#ffffff', borderWidth: 1, borderRadius: 3 },
+                                { label: 'Probables', data: topEnf.map(e => pctEnf(e, 'prob')), backgroundColor: '#9ca3af', borderColor: '#ffffff', borderWidth: 1, borderRadius: 3 }
+                            ]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 }, usePointStyle: true } },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (ctx) => {
+                                            const enf = topEnf[ctx.dataIndex];
+                                            const key = ctx.datasetIndex === 0 ? 'conf' : (ctx.datasetIndex === 1 ? 'desc' : 'prob');
+                                            const conteo = enfMap[enf] ? enfMap[enf][key] : 0;
+                                            return ` ${ctx.dataset.label}: ${conteo} (${ctx.parsed.x.toFixed(1)}%)`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: { stacked: true, beginAtZero: true, max: 100, ticks: { callback: (v) => v + '%', font: { size: 9 } } },
+                                y: { stacked: true, ticks: { font: { size: 9 } } }
+                            }
+                        }
+                    });
+                }
+            } catch(err) { console.warn("Gráfico 11: ", err); }
+
+            // ---------- GRÁFICO 10: OPORTUNIDAD DE NOTIFICACIÓN (DÍAS INICIO DE SÍNTOMAS → NOTIFICACIÓN) ----------
+            try {
+                const canvas = document.getElementById('chartOportunidad');
+                if (canvas) {
+                    const rangosOportunidad = [
+                        { key: 'r1', label: '0-2 días', color: '#10b981' },
+                        { key: 'r2', label: '3-7 días', color: '#84cc16' },
+                        { key: 'r3', label: '8-14 días', color: '#f59e0b' },
+                        { key: 'r4', label: '15-30 días', color: '#f97316' },
+                        { key: 'r5', label: '> 30 días', color: '#ef4444' }
+                    ];
+                    const oportPorAnio = {};
+                    aniosGrafico.forEach(yr => { oportPorAnio[yr] = { r1: 0, r2: 0, r3: 0, r4: 0, r5: 0, sinFecha: 0, total: 0, oportuno: 0, dias: [] }; });
+                    filasComparativas.forEach(d => {
+                        const o = oportPorAnio[d.ano];
+                        if (!o) return;
+                        const ini = d.fechaIniMs;
+                        const notif = d.fechaNotMs;
+                        if (ini === null || ini === undefined || notif === null || notif === undefined || isNaN(ini) || isNaN(notif)) { o.sinFecha++; return; }
+                        const dias = Math.max(0, Math.round((notif - ini) / 86400000));
+                        o.total++;
+                        o.dias.push(dias);
+                        if (dias <= 2) o.r1++;
+                        else if (dias <= 7) o.r2++;
+                        else if (dias <= 14) o.r3++;
+                        else if (dias <= 30) o.r4++;
+                        else o.r5++;
+                        if (dias <= 7) o.oportuno++;
+                    });
+
+                    const totalOport = aniosGrafico.reduce((acc, yr) => acc + oportPorAnio[yr].total, 0);
+                    const totalOportuno = aniosGrafico.reduce((acc, yr) => acc + oportPorAnio[yr].oportuno, 0);
+                    const pctOportuno = totalOport > 0 ? (totalOportuno / totalOport * 100) : 0;
+
+                    const labelTotalOportunidad = document.getElementById("chartOportunidadTotal");
+                    if (labelTotalOportunidad) {
+                        labelTotalOportunidad.textContent = `≤ 7 DÍAS ${etiquetaBadge}: ${totalOportuno} DE ${totalOport} (${pctOportuno.toFixed(1)}%)`;
+                    }
+                    const detalleOportunidad = document.getElementById("chartOportunidadDetalle");
+                    if (detalleOportunidad) {
+                        const todosDias = aniosGrafico.reduce((acc, yr) => acc.concat(oportPorAnio[yr].dias), []).sort((a, b) => a - b);
+                        const medianaGlobal = todosDias.length ? todosDias[Math.floor(todosDias.length / 2)] : '-';
+                        const sinFechaTotal = aniosGrafico.reduce((acc, yr) => acc + oportPorAnio[yr].sinFecha, 0);
+                        detalleOportunidad.textContent = aniosGrafico.map(yr => {
+                            const o = oportPorAnio[yr];
+                            const pct = o.total > 0 ? (o.oportuno / o.total * 100).toFixed(1) : '0.0';
+                            return `${yr}: ${pct}%`;
+                        }).join(' · ') + ` · Mediana ${medianaGlobal} días` + (sinFechaTotal > 0 ? ` · Sin fecha: ${sinFechaTotal}` : '');
+                    }
+
+                    if (chartOportunidadInstance) chartOportunidadInstance.destroy();
+                    chartOportunidadInstance = new Chart(canvas.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: aniosGrafico.map(yr => `Año ${yr}`),
+                            datasets: rangosOportunidad.map(r => ({
+                                label: r.label,
+                                data: aniosGrafico.map(yr => {
+                                    const o = oportPorAnio[yr];
+                                    return o.total > 0 ? (o[r.key] / o.total * 100) : 0;
+                                }),
+                                backgroundColor: r.color,
+                                borderColor: '#ffffff',
+                                borderWidth: 1,
+                                borderRadius: 2
+                            }))
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 }, usePointStyle: true } },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (ctx) => {
+                                            const yr = aniosGrafico[ctx.dataIndex];
+                                            const r = rangosOportunidad[ctx.datasetIndex];
+                                            const o = oportPorAnio[yr];
+                                            const conteo = o ? o[r.key] : 0;
+                                            return ` ${ctx.dataset.label}: ${conteo} (${ctx.parsed.y.toFixed(1)}%)`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: { stacked: true, ticks: { font: { size: 10 } } },
+                                y: { stacked: true, beginAtZero: true, max: 100, ticks: { callback: (v) => v + '%', font: { size: 9 } } }
+                            }
+                        }
+                    });
+                }
+            } catch(err) { console.warn("Gráfico 10: ", err); }
         }
 
         function renderSummaryTable() {        }
@@ -4700,7 +4938,7 @@
             }
         }
 
-        async function conectarYDescargar() {
+        async function conectarYDescargar(modoSilencioso = false) {
             const statusText = document.getElementById("statusText");
             const badgeDot = document.getElementById("badgeDot");
             const badgeDotPing = document.getElementById("badgeDotPing");
@@ -4710,7 +4948,8 @@
 
             addLog("Estableciendo conexión asíncrona con el servidor de Google Sheets...");
             
-            const targetUrl = SHEET_URL;
+            // Cache-buster: evita que el navegador o los proxies devuelvan una copia vieja de la hoja
+            const targetUrl = SHEET_URL + (SHEET_URL.includes("?") ? "&" : "?") + "_=" + Date.now();
 
             const urlsToTry = [
                 targetUrl, 
@@ -4741,6 +4980,7 @@
                                 procesarFilasSheet(results.data);
                                 
                                 writeFastCache();
+                                ultimaSincronizacionMs = Date.now();
                                 
                                 if (statusText) statusText.textContent = "ONLINE";
                                 if (badgeDot) badgeDot.className = "relative inline-flex rounded-full h-2 w-2 bg-emerald-500";
@@ -4750,7 +4990,7 @@
                                     updateSuccessBadge.className = "bg-teal-950/40 text-emerald-300 text-xs px-4 py-2 rounded-full border border-emerald-500/30 flex items-center gap-2 font-black select-none shadow-inner h-[38px] leading-none transition-colors";
                                 }
                                 
-                                showToast("Base de datos sincronizada en vivo con Google Sheets", "success");
+                                if (!modoSilencioso) showToast("Base de datos sincronizada en vivo con Google Sheets", "success");
 
                                 if (!welcomeModalShown) {
                                     const wModal = document.getElementById("welcomeModal");
@@ -4761,25 +5001,37 @@
                                     welcomeModalShown = true;
                                 }
                             } else {
-                                conectarDatosLocalesSinoSinc("La hoja de cálculo está vacía o mal formateada.");
+                                if (modoSilencioso) {
+                                    addLog("Actualizacion automatica: la hoja llego vacia; se conservan los datos actuales.");
+                                    filtrosPendientesRestaurar = null;
+                                } else {
+                                    conectarDatosLocalesSinoSinc("La hoja de cálculo está vacía o mal formateada.");
+                                }
                             }
                         } catch (err) {
-                            addLog(`Fallo al mapear datos remotos: ${err.message}. Revirtiendo a censo de contingencia...`, true);
-                            conectarDatosLocalesSinoSinc(`Fallo de mapeo: ${err.message}`);
+                            if (modoSilencioso) {
+                                addLog(`Actualizacion automatica omitida (mapeo): ${err.message}`, true);
+                                filtrosPendientesRestaurar = null;
+                            } else {
+                                addLog(`Fallo al mapear datos remotos: ${err.message}. Revirtiendo a censo de contingencia...`, true);
+                                conectarDatosLocalesSinoSinc(`Fallo de mapeo: ${err.message}`);
+                            }
                         }
                     },
                     error: function(err) {
-                        conectarDatosLocalesSinoSinc(`Error de parseo de datos: ${err}`);
+                        if (modoSilencioso) { addLog("Actualizacion automatica omitida (parseo): " + err, true); filtrosPendientesRestaurar = null; }
+                        else conectarDatosLocalesSinoSinc(`Error de parseo de datos: ${err}`);
                     }
                 });
 
             } catch (err) {
-                conectarDatosLocalesSinoSinc("Servidor de Google Sheets inalcanzable. Cargando contingencia local.");
+                if (modoSilencioso) { addLog("Actualizacion automatica omitida: servidor inalcanzable.", true); filtrosPendientesRestaurar = null; }
+                else conectarDatosLocalesSinoSinc("Servidor de Google Sheets inalcanzable. Cargando contingencia local.");
             }
         }
 
         const fetchSource = async (url, sourceName) => {
-            const response = await fetch(url);
+            const response = await fetch(url, { cache: "no-store" });
             if (!response.ok) throw new Error(`HTTP error en ${sourceName}`);
             let text = await response.text();
             
@@ -4822,6 +5074,7 @@
                 calcularMetricasAlertas();
                 buildFiltersDynamic();
                 applyFilters();
+                restaurarFiltrosSiExisten();
                 showToast("Activados datos de censo local por restricción de red remota", "warning");
 
                 if (!welcomeModalShown) {
@@ -5206,6 +5459,46 @@
             }
         }
 
+        // ===== ACTUALIZACIÓN AUTOMÁTICA DESDE GOOGLE SHEETS (SIN RECARGAR LA PÁGINA) =====
+        let filtrosPendientesRestaurar = null;
+        let ultimaSincronizacionMs = 0;
+
+        function guardarFiltrosActuales() {
+            try {
+                return {
+                    y: document.getElementById("filterYear").value,
+                    t: document.getElementById("filterTestType").value,
+                    w: document.getElementById("filterWeek").value,
+                    r: document.getElementById("filterResult").value,
+                    s: document.getElementById("filterSector").value
+                };
+            } catch (e) { return null; }
+        }
+
+        function restaurarFiltrosSiExisten() {
+            if (!filtrosPendientesRestaurar) return;
+            const f = filtrosPendientesRestaurar;
+            filtrosPendientesRestaurar = null;
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (![...el.options].some(o => o.value === val)) return;
+                el.value = val;
+            };
+            setVal("filterYear", f.y);
+            setVal("filterTestType", f.t);
+            setVal("filterWeek", f.w);
+            setVal("filterResult", f.r);
+            setVal("filterSector", f.s);
+            applyFilters();
+        }
+
+        function refrescarDatosEnSegundoPlano() {
+            if (document.visibilityState && document.visibilityState !== "visible") return;
+            filtrosPendientesRestaurar = guardarFiltrosActuales();
+            conectarYDescargar(true).catch(() => {});
+        }
+
         // EVENTOS AL INICIAR LA PÁGINA
         window.onload = function() {
             addLog("Módulo epidemiológico iniciado.");
@@ -5234,6 +5527,14 @@
             }
             
             conectarYDescargar();
+
+            // Refresco automatico: cada 5 minutos y al volver a la pestaña si pasaron mas de 2 minutos
+            setInterval(() => { refrescarDatosEnSegundoPlano(); }, 5 * 60 * 1000);
+            document.addEventListener("visibilitychange", () => {
+                if (document.visibilityState === "visible" && Date.now() - ultimaSincronizacionMs > 2 * 60 * 1000) {
+                    refrescarDatosEnSegundoPlano();
+                }
+            });
         };
     </script>
 </body>
