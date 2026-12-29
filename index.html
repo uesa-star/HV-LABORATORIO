@@ -513,7 +513,7 @@
                 <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all duration-300 lg:col-span-2">                
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">                        
                         <h3 id="titleChartTrianual" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-                            <i class="fa-solid fa-chart-line text-[#10b981]"></i> Comparativa Interanual de Curvas de Tendencias
+                            <i class="fa-solid fa-chart-line text-[#10b981]"></i> Comparativa Interanual de Curvas de Tendencias - 2024 vs 2025 vs 2026
                         </h3>                        
                         <div class="flex flex-col items-start sm:items-end gap-1.5">
                             <span class="text-[9px] font-black text-teal-700 bg-teal-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-teal-200 shadow-sm">Canal de Vigilancia</span>                    
@@ -525,7 +525,7 @@
                     <div class="relative h-64 w-full mt-2">                        
                         <canvas id="chartTrianualComparativo"></canvas>                    
                     </div>                
-                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Análisis estacional de curvas epidemiológicas por mes (Sincronizado con filtros de año)</p>            
+                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Comparativa de curvas mensuales 2024, 2025 y 2026 por año (sincronizada con los demás filtros)</p>            
                 </div>
 
                 <!-- ================= GRÁFICO 2: BARRAS INTERANUAL DE AÑOS CONSECUTIVOS ================= -->
@@ -3725,71 +3725,77 @@
             document.getElementById("kpiSEValue").textContent = countSEValue;
         }
 
+        // Paleta fija para el comparativo de los ultimos 3 anos (2024, 2025, 2026)
+        const ANIOS_COMPARATIVOS = [2024, 2025, 2026];
+        const COLORES_ANIO = { 2024: '#14b8a6', 2025: '#f59e0b', 2026: '#3b82f6' };
+        const COLOR_ANIO_DEFAULT = '#8b5cf6';
+
         function renderCharts() {
             const filterYearVal = document.getElementById("filterYear").value;
-            const yearsSuffix = filterYearVal !== "ALL" ? ` - Año ${filterYearVal}` : " - Todos los Años";
+            const esComparativo = filterYearVal === "ALL";
+            const anioSeleccionado = parseInt(filterYearVal, 10);
+            const aniosGrafico = esComparativo ? ANIOS_COMPARATIVOS.slice() : (isNaN(anioSeleccionado) ? [] : [anioSeleccionado]);
+            const rangoTexto = esComparativo ? "2024 vs 2025 vs 2026" : `Año ${filterYearVal}`;
+            const etiquetaBadge = esComparativo ? "2024-2026" : `AÑO ${filterYearVal}`;
 
-            document.getElementById("titleChartTrianual").innerHTML = `<i class="fa-solid fa-chart-line text-[#10b981]"></i> Comparativa Interanual de Curvas de Tendencias${yearsSuffix}`;
-            document.getElementById("titleChartMensual").innerText = `Casos por Año${yearsSuffix}`;
-            document.getElementById("titleChartSemanal").innerText = `Curva S.E${yearsSuffix}`;
-            document.getElementById("titleChartPatogenos").innerText = `Tipo De Exámenes${yearsSuffix}`;
-            document.getElementById("titleChartResultados").innerText = `Resultados Clínicos${yearsSuffix}`;
-            document.getElementById("titleChartSectores").innerText = `Casos por Sector${yearsSuffix}`;
+            // Si el filtro de año esta en TODOS, los gráficos comparan 2024, 2025 y 2026.
+            // Si se elige un año puntual, los gráficos muestran solo ese año.
+            const filasComparativas = filteredData.filter(d => aniosGrafico.includes(d.ano));
+            const colorDeAnio = (yr) => COLORES_ANIO[yr] || COLOR_ANIO_DEFAULT;
+
+            document.getElementById("titleChartTrianual").innerHTML = `<i class="fa-solid fa-chart-line text-[#10b981]"></i> Comparativa Interanual de Curvas de Tendencias - ${rangoTexto}`;
+            document.getElementById("titleChartMensual").innerText = `Casos por Año - ${esComparativo ? "2024, 2025 y 2026" : `Año ${filterYearVal}`}`;
+            document.getElementById("titleChartSemanal").innerText = `Curva S.E Comparativa - ${rangoTexto}`;
+            document.getElementById("titleChartPatogenos").innerText = `Tipo De Exámenes por Año - ${rangoTexto}`;
+            document.getElementById("titleChartResultados").innerText = `Resultados Clínicos por Año - ${rangoTexto}`;
+            document.getElementById("titleChartSectores").innerText = `Casos por Sector por Año - ${rangoTexto}`;
 
             const chartTotalBadge = document.getElementById("chartTotalBadge");
             if (chartTotalBadge) {
-                const yearVal = document.getElementById("filterYear").value;
                 const testVal = document.getElementById("filterTestType").value;
-                const totalCount = filteredData.length;
-
+                const totalCount = filasComparativas.length;
                 let badgeText = "";
                 if (testVal !== "ALL") {
-                    badgeText = `TOTAL DE ${testVal}${yearVal !== "ALL" ? ` (${yearVal})` : ""}: ${totalCount} CASOS`;
+                    badgeText = `TOTAL DE ${testVal} (${etiquetaBadge}): ${totalCount} CASOS`;
                     chartTotalBadge.className = "text-[10px] font-black text-rose-800 bg-rose-100 border border-rose-300 px-3.5 py-1.5 rounded-full uppercase animate-pulse whitespace-nowrap shadow-sm transition-all";
                 } else {
-                    badgeText = yearVal !== "ALL" ? `TOTAL GENERAL ${yearVal}: ${totalCount} CASOS` : `TOTAL GENERAL DEL GRÁFICO: ${totalCount} CASOS`;
+                    badgeText = `TOTAL GENERAL ${etiquetaBadge}: ${totalCount} CASOS`;
                     chartTotalBadge.className = "text-[10px] font-black text-emerald-850 bg-emerald-100 border border-emerald-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm transition-all";
                 }
                 chartTotalBadge.textContent = badgeText;
             }
 
+            // ---------- GRÁFICO 1: CURVA MENSUAL COMPARATIVA 2024 vs 2025 vs 2026 ----------
             try {
                 const canvas = document.getElementById('chartTrianualComparativo');
                 if (canvas) {
-                    const colorPalette = ['#14b8a6', '#ef4444', '#3b82f6', '#f59e0b', '#8b5cf6'];
-                    const datasetsTrianuales = [];
-                    const yearsList = filterYearVal !== "ALL" ? [parseInt(filterYearVal)] : [...new Set(dbRawData.map(d => d.ano))].filter(Boolean).sort();
-
-                    yearsList.forEach((yr, index) => {
-                        const color = colorPalette[index % colorPalette.length];
+                    const datasetsTrianuales = aniosGrafico.map(yr => {
+                        const color = colorDeAnio(yr);
                         const mesesData = Array(12).fill(0);
-                        
-                        filteredData.forEach(d => {
-                            if (d.ano === yr) {
-                                let mesIdx = Math.min(11, Math.floor(d.sem / 4.4));
-                                if (d.fecha) {
-                                    const parts = d.fecha.split('/');
-                                    if (parts.length === 3) {
-                                        const m = parseInt(parts[1], 10);
-                                        if (!isNaN(m) && m >= 1 && m <= 12) {
-                                            mesIdx = m - 1;
-                                        }
-                                    }
+                        filasComparativas.forEach(d => {
+                            if (d.ano !== yr) return;
+                            let mesIdx = Math.min(11, Math.max(0, Math.floor(d.sem / 4.4)));
+                            if (d.fecha) {
+                                const parts = d.fecha.split('/');
+                                if (parts.length === 3) {
+                                    const m = parseInt(parts[1], 10);
+                                    if (!isNaN(m) && m >= 1 && m <= 12) mesIdx = m - 1;
                                 }
-                                mesesData[mesIdx]++;
                             }
+                            mesesData[mesIdx]++;
                         });
-
-                        datasetsTrianuales.push({
+                        return {
                             label: `Año ${yr}`,
                             data: mesesData,
                             borderColor: color,
+                            backgroundColor: color,
                             borderWidth: 2.5,
                             tension: 0.35,
                             fill: false,
                             pointRadius: 3,
+                            pointHoverRadius: 5,
                             pointBackgroundColor: color
-                        });
+                        };
                     });
 
                     if (chartTrianualComparativoInstance) chartTrianualComparativoInstance.destroy();
@@ -3802,181 +3808,257 @@
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } },
-                            scales: { y: { beginAtZero: true } }
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 }, usePointStyle: true } } },
+                            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
                         }
                     });
                 }
             } catch(err) { console.warn("Gráfico 1: ", err); }
 
+            // ---------- GRÁFICO 2: CASOS POR AÑO (2024, 2025, 2026) ----------
             try {
                 const canvas = document.getElementById('chartMensual');
                 if (canvas) {
-                    const anosMap = { "2024": 0, "2025": 0, "2026": 0 };
-                    filteredData.forEach(d => {
-                        if (d.ano) anosMap[d.ano] = (anosMap[d.ano] || 0) + 1;
-                    });
-
-                    const sortedYears = Object.keys(anosMap).sort((a, b) => parseInt(a) - parseInt(b));
-                    const valuesByYear = sortedYears.map(yr => anosMap[yr]);
+                    const valuesByYear = aniosGrafico.map(yr => filasComparativas.filter(d => d.ano === yr).length);
                     const totalAnualVal = valuesByYear.reduce((acc, curr) => acc + curr, 0);
-                    
+
                     const labelTotalAnual = document.getElementById("chartMensualTotal");
                     if (labelTotalAnual) {
-                        labelTotalAnual.textContent = `TOTAL ANUAL ACUMULADO: ${totalAnualVal} CASOS`;
+                        labelTotalAnual.textContent = `TOTAL ${etiquetaBadge}: ${totalAnualVal} CASOS`;
                     }
 
                     if (chartMensualInstance) chartMensualInstance.destroy();
                     chartMensualInstance = new Chart(canvas.getContext('2d'), {
                         type: 'bar',
                         data: {
-                            labels: sortedYears.map(yr => `Año ${yr}`),
+                            labels: aniosGrafico.map(yr => `Año ${yr}`),
                             datasets: [{
                                 label: 'Casos Totales',
                                 data: valuesByYear,
-                                backgroundColor: sortedYears.map((_, idx) => idx % 2 === 0 ? '#014d3a' : '#10b981'),
+                                backgroundColor: aniosGrafico.map(yr => colorDeAnio(yr)),
                                 borderRadius: 8,
                                 borderWidth: 1,
                                 borderColor: '#014d3a'
                             }]
                         },
-                        options: { 
-                            responsive: true, 
-                            maintainAspectRatio: false, 
-                            plugins: { legend: { display: false } },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: { callbacks: { label: (ctx) => ` ${ctx.parsed.y} casos` } }
+                            },
                             scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
                         }
                     });
                 }
             } catch(err) { console.warn("Gráfico 2: ", err); }
 
+            // ---------- GRÁFICO 3: CURVA S.E. COMPARATIVA 2024 vs 2025 vs 2026 ----------
             try {
                 const canvas = document.getElementById('chartSemanal');
                 if (canvas) {
-                    const semanasConteo = {};
-                    for(let i = 1; i <= 52; i++) semanasConteo[i] = 0;
-                    filteredData.forEach(d => {
-                        if (d.sem >= 1 && d.sem <= 52) semanasConteo[d.sem]++;
+                    const maxSem = 52;
+                    const semanas = Array.from({ length: maxSem }, (_, i) => i + 1);
+                    const datasetsSemanales = aniosGrafico.map(yr => {
+                        const color = colorDeAnio(yr);
+                        const conteo = Array(maxSem).fill(0);
+                        filasComparativas.forEach(d => {
+                            if (d.ano === yr && d.sem >= 1 && d.sem <= maxSem) conteo[d.sem - 1]++;
+                        });
+                        return {
+                            label: `Año ${yr}`,
+                            data: conteo,
+                            borderColor: color,
+                            backgroundColor: esComparativo ? 'transparent' : 'rgba(10, 76, 65, 0.05)',
+                            fill: !esComparativo,
+                            tension: 0.3,
+                            borderWidth: 2,
+                            pointRadius: esComparativo ? 0 : 2,
+                            pointHoverRadius: 4,
+                            pointBackgroundColor: color
+                        };
                     });
 
-                    const totalSemanasVal = Object.values(semanasConteo).reduce((acc, curr) => acc + curr, 0);
+                    const totalSemanasVal = filasComparativas.filter(d => d.sem >= 1 && d.sem <= maxSem).length;
                     const labelTotalSemanal = document.getElementById("chartSemanalTotal");
                     if (labelTotalSemanal) {
-                        labelTotalSemanal.textContent = `TOTAL S.E. ACTIVAS: ${totalSemanasVal} CASOS`;
+                        labelTotalSemanal.textContent = `TOTAL S.E. ACTIVAS ${etiquetaBadge}: ${totalSemanasVal} CASOS`;
                     }
 
                     if (chartSemanalInstance) chartSemanalInstance.destroy();
                     chartSemanalInstance = new Chart(canvas.getContext('2d'), {
                         type: 'line',
                         data: {
-                            labels: Object.keys(semanasConteo).map(s => `SE ${s}`),
-                            datasets: [{
-                                data: Object.values(semanasConteo),
-                                borderColor: '#0a4c41',
-                                backgroundColor: 'rgba(10, 76, 65, 0.05)',
-                                fill: true,
-                                tension: 0.3,
-                                pointBackgroundColor: '#10b981',
-                                borderWidth: 2
-                            }]
+                            labels: semanas.map(s => `SE ${s}`),
+                            datasets: datasetsSemanales
                         },
-                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { display: esComparativo, position: 'bottom', labels: { boxWidth: 12, font: { size: 10 }, usePointStyle: true } }
+                            },
+                            scales: {
+                                y: { beginAtZero: true, ticks: { precision: 0 } },
+                                x: { ticks: { autoSkip: true, maxTicksLimit: 14, font: { size: 9 } } }
+                            }
+                        }
                     });
                 }
             } catch(err) { console.warn("Gráfico 3: ", err); }
 
+            // ---------- GRÁFICO 4: TIPO DE EXÁMENES (ENFERMEDAD) COMPARATIVO POR AÑO ----------
             try {
                 const canvas = document.getElementById('chartPatogenos');
                 if (canvas) {
                     const patogenosConteo = {};
-                    filteredData.forEach(d => {
-                        if (d.diagnostic) patogenosConteo[d.diagnostic] = (patogenosConteo[d.diagnostic] || 0) + 1;
+                    const porAnio = {};
+                    aniosGrafico.forEach(yr => { porAnio[yr] = {}; });
+                    filasComparativas.forEach(d => {
+                        if (!d.diagnostic) return;
+                        patogenosConteo[d.diagnostic] = (patogenosConteo[d.diagnostic] || 0) + 1;
+                        if (porAnio[d.ano]) {
+                            porAnio[d.ano][d.diagnostic] = (porAnio[d.ano][d.diagnostic] || 0) + 1;
+                        }
                     });
-                    
-                    const totalPatogenosMuestras = filteredData.length;
+
+                    const totalPatogenosMuestras = filasComparativas.length;
                     const labelTotalPatogenos = document.getElementById("chartPatogenosTotal");
                     if (labelTotalPatogenos) {
-                        labelTotalPatogenos.textContent = `TOMA DE MUESTRA EXÁMENES: ${totalPatogenosMuestras} CASOS`;
+                        labelTotalPatogenos.textContent = `TOMA DE MUESTRA EXÁMENES ${etiquetaBadge}: ${totalPatogenosMuestras} CASOS`;
                     }
 
                     const topPatogenos = Object.keys(patogenosConteo).sort((a,b) => patogenosConteo[b] - patogenosConteo[a]).slice(0, 6);
+                    const datasetsPatogenos = aniosGrafico.map(yr => ({
+                        label: `Año ${yr}`,
+                        data: topPatogenos.map(p => (porAnio[yr] && porAnio[yr][p]) || 0),
+                        backgroundColor: colorDeAnio(yr),
+                        borderRadius: 4
+                    }));
 
                     if (chartPatogenosInstance) chartPatogenosInstance.destroy();
                     chartPatogenosInstance = new Chart(canvas.getContext('2d'), {
                         type: 'bar',
                         data: {
                             labels: topPatogenos,
-                            datasets: [{
-                                data: topPatogenos.map(p => patogenosConteo[p]),
-                                backgroundColor: '#0a4c41',
-                                borderRadius: 4
-                            }]
+                            datasets: datasetsPatogenos
                         },
-                        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { display: esComparativo, position: 'bottom', labels: { boxWidth: 12, font: { size: 10 }, usePointStyle: true } }
+                            },
+                            scales: {
+                                x: { beginAtZero: true, ticks: { precision: 0 } },
+                                y: { ticks: { font: { size: 9 }, callback: function(value) {
+                                    const lbl = this.getLabelForValue(value);
+                                    return lbl.length > 26 ? lbl.slice(0, 25) + '…' : lbl;
+                                } } }
+                            }
+                        }
                     });
                 }
             } catch(err) { console.warn("Gráfico 4: ", err); }
 
+            // ---------- GRÁFICO 5: RESULTADOS CLÍNICOS COMPARATIVO POR AÑO ----------
             try {
                 const canvas = document.getElementById('chartResultados');
                 if (canvas) {
-                    const pos = filteredData.filter(d => d.estado === "POSITIVO").length;
-                    const neg = filteredData.filter(d => d.estado === "NEGATIVO" || d.estado === "DESCARTADO").length;
-                    const pen = filteredData.filter(d => d.estado === "PENDIENTE").length;
+                    const estadosPorAnio = {};
+                    aniosGrafico.forEach(yr => { estadosPorAnio[yr] = { pos: 0, neg: 0, pen: 0 }; });
+                    filasComparativas.forEach(d => {
+                        const e = estadosPorAnio[d.ano];
+                        if (!e) return;
+                        if (d.estado === "POSITIVO") e.pos++;
+                        else if (d.estado === "NEGATIVO" || d.estado === "DESCARTADO") e.neg++;
+                        else if (d.estado === "PENDIENTE") e.pen++;
+                    });
 
-                    const totalResultadosCalculo = pos + neg + pen;
+                    const totalResultadosCalculo = aniosGrafico.reduce((acc, yr) => acc + estadosPorAnio[yr].pos + estadosPorAnio[yr].neg + estadosPorAnio[yr].pen, 0);
                     const labelTotalResultados = document.getElementById("chartResultadosTotal");
                     if (labelTotalResultados) {
-                        labelTotalResultados.textContent = `PROCESADOS EN TOTAL: ${totalResultadosCalculo} CASOS`;
+                        labelTotalResultados.textContent = `PROCESADOS ${etiquetaBadge}: ${totalResultadosCalculo} CASOS`;
                     }
 
                     if (chartResultadosInstance) chartResultadosInstance.destroy();
                     chartResultadosInstance = new Chart(canvas.getContext('2d'), {
-                        type: 'doughnut',
+                        type: 'bar',
                         data: {
-                            labels: ['Positivos', 'Negativos', 'Pendientes'],
-                            datasets: [{
-                                data: [pos, neg, pen],
-                                backgroundColor: ['#ef4444', '#10b981', '#f59e0b']
-                            }]
+                            labels: aniosGrafico.map(yr => `Año ${yr}`),
+                            datasets: [
+                                { label: 'Positivos', data: aniosGrafico.map(yr => estadosPorAnio[yr].pos), backgroundColor: '#ef4444', borderRadius: 4 },
+                                { label: 'Negativos', data: aniosGrafico.map(yr => estadosPorAnio[yr].neg), backgroundColor: '#10b981', borderRadius: 4 },
+                                { label: 'Pendientes', data: aniosGrafico.map(yr => estadosPorAnio[yr].pen), backgroundColor: '#f59e0b', borderRadius: 4 }
+                            ]
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 } } } }
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 }, usePointStyle: true } }
+                            },
+                            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
                         }
                     });
                 }
             } catch(err) { console.warn("Gráfico 5: ", err); }
 
+            // ---------- GRÁFICO 6: CASOS POR SECTOR COMPARATIVO POR AÑO ----------
             try {
                 const canvas = document.getElementById('chartSectores');
                 if (canvas) {
                     const sectoresConteo = {};
-                    filteredData.forEach(d => {
-                        if (d.localidad) sectoresConteo[d.localidad] = (sectoresConteo[d.localidad] || 0) + 1;
+                    const sectoresPorAnio = {};
+                    aniosGrafico.forEach(yr => { sectoresPorAnio[yr] = {}; });
+                    filasComparativas.forEach(d => {
+                        const sector = d.localidad || "VENTANILLA";
+                        sectoresConteo[sector] = (sectoresConteo[sector] || 0) + 1;
+                        if (sectoresPorAnio[d.ano]) {
+                            sectoresPorAnio[d.ano][sector] = (sectoresPorAnio[d.ano][sector] || 0) + 1;
+                        }
                     });
-                    
+
                     const totalSectoresVal = Object.values(sectoresConteo).reduce((acc, curr) => acc + curr, 0);
                     const labelTotalSectores = document.getElementById("chartSectoresTotal");
                     if (labelTotalSectores) {
-                        labelTotalSectores.textContent = `FOCOS TERRITORIALES: ${totalSectoresVal} CASOS`;
+                        labelTotalSectores.textContent = `FOCOS TERRITORIALES ${etiquetaBadge}: ${totalSectoresVal} CASOS`;
                     }
 
                     const topSectores = Object.keys(sectoresConteo).sort((a,b) => sectoresConteo[b] - sectoresConteo[a]).slice(0, 6);
+                    const datasetsSectores = aniosGrafico.map(yr => ({
+                        label: `Año ${yr}`,
+                        data: topSectores.map(s => (sectoresPorAnio[yr] && sectoresPorAnio[yr][s]) || 0),
+                        backgroundColor: colorDeAnio(yr),
+                        borderRadius: 4
+                    }));
 
                     if (chartSectoresInstance) chartSectoresInstance.destroy();
                     chartSectoresInstance = new Chart(canvas.getContext('2d'), {
                         type: 'bar',
                         data: {
                             labels: topSectores,
-                            datasets: [{
-                                data: topSectores.map(s => sectoresConteo[s]),
-                                backgroundColor: '#8b5cf6',
-                                borderRadius: 4
-                            }]
+                            datasets: datasetsSectores
                         },
-                        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { display: esComparativo, position: 'bottom', labels: { boxWidth: 12, font: { size: 10 }, usePointStyle: true } }
+                            },
+                            scales: {
+                                x: { beginAtZero: true, ticks: { precision: 0 } },
+                                y: { ticks: { font: { size: 9 } } }
+                            }
+                        }
                     });
                 }
             } catch(err) { console.warn("Gráfico 6: ", err); }
