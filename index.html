@@ -617,6 +617,63 @@
                         </div>                
                     </div>                
                 </div>
+
+                <!-- ================= GRÁFICO 7: PERFIL POR EDAD Y SEXO ================= -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">
+                            <h3 id="titleChartEdadSexo" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Perfil por Edad y Sexo - 2024 vs 2025 vs 2026</h3>
+                            <div class="flex flex-col items-start sm:items-end gap-1.5">
+                                <span class="text-[9px] font-black text-sky-700 bg-sky-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-sky-200 shadow-sm">Perfil Demográfico</span>
+                                <span id="chartEdadSexoTotal" class="text-[10px] font-black text-sky-800 bg-sky-100 border border-sky-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
+                                    Cargando...
+                                </span>
+                            </div>
+                        </div>
+                        <div class="relative h-72 w-full mt-2">
+                            <canvas id="chartEdadSexo"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Distribución de casos por grupo de edad y sexo (edad convertida a años desde días/meses)</p>
+                </div>
+
+                <!-- ================= GRÁFICO 8: CLASIFICACIÓN DE NOTIFICADOS ================= -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">
+                            <h3 id="titleChartClasificacion" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Clasificación de Notificados - 2024 vs 2025 vs 2026</h3>
+                            <div class="flex flex-col items-start sm:items-end gap-1.5">
+                                <span class="text-[9px] font-black text-rose-700 bg-rose-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-rose-200 shadow-sm">Confirmados / Descartados / Probables</span>
+                                <span id="chartClasificacionTotal" class="text-[10px] font-black text-rose-800 bg-rose-100 border border-rose-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
+                                    Cargando...
+                                </span>
+                            </div>
+                        </div>
+                        <div class="relative h-64 w-full mt-2">
+                            <canvas id="chartClasificacion"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Porcentaje sobre el total notificado de cada año · <span id="chartClasificacionDetalle"></span></p>
+                </div>
+
+                <!-- ================= GRÁFICO 9: HOSPITALIZADOS CONFIRMADOS ================= -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">
+                            <h3 id="titleChartHospitalizados" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Hospitalizados Confirmados - 2024 vs 2025 vs 2026</h3>
+                            <div class="flex flex-col items-start sm:items-end gap-1.5">
+                                <span class="text-[9px] font-black text-red-700 bg-red-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-red-200 shadow-sm">Hospitalización</span>
+                                <span id="chartHospitalizadosTotal" class="text-[10px] font-black text-red-800 bg-red-100 border border-red-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
+                                    Cargando...
+                                </span>
+                            </div>
+                        </div>
+                        <div class="relative h-64 w-full mt-2">
+                            <canvas id="chartHospitalizados"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Solo casos con clasificación Confirmado y fecha de hospitalización registrada (fecha_hos)</p>
+                </div>
             </section>
 
             <!-- ================= 5. KARDEX CLÍNICO INDIVIDUALIZADO (HISTORIAL PROTEGIDO) ================= -->
@@ -1492,6 +1549,9 @@
         let chartPatogenosInstance = null;
         let chartResultadosInstance = null;
         let chartSectoresInstance = null;
+        let chartEdadSexoInstance = null;
+        let chartClasificacionInstance = null;
+        let chartHospitalizadosInstance = null;
 
         let detectedColumnMap = {};
 
@@ -3525,7 +3585,24 @@
                         localidad = "VENTANILLA";
                     }
 
-                    return { id: idx, ano, sem, fecha, hc, diagnostic, estado, apepat, apemat, nombres, nombreCompletoOriginal, edad: 35, sexo: "M", dni, localidad };
+                    // Pestaña INDIVIDUAL: edad convertida a años, sexo y hospitalización (fecha_hos)
+                    const edadRawStr = (getNormalizedValue(row, ['edad', 'edad_anos', 'edad_anios'], "") || "").trim();
+                    const tipoEdadRaw = (getNormalizedValue(row, ['tipo_edad', 'tipoedad', 'unidad_edad'], "") || "").toUpperCase().trim();
+                    const edadNum = parseFloat(String(edadRawStr).replace(",", "."));
+                    let edadAnios = null;
+                    if (!isNaN(edadNum)) {
+                        if (tipoEdadRaw === "M" || tipoEdadRaw.startsWith("MES")) edadAnios = edadNum / 12;
+                        else if (tipoEdadRaw === "D" || tipoEdadRaw.startsWith("DIA") || tipoEdadRaw.startsWith("DÍA")) edadAnios = edadNum / 365;
+                        else if (tipoEdadRaw === "H" || tipoEdadRaw.startsWith("HORA")) edadAnios = edadNum / 8760;
+                        else if (tipoEdadRaw === "S" || tipoEdadRaw.startsWith("SEM")) edadAnios = edadNum / 52;
+                        else edadAnios = edadNum;
+                    }
+                    const sexoRaw = (getNormalizedValue(row, ['sexo', 'genero'], "") || "").toUpperCase().trim();
+                    const sexo = sexoRaw.startsWith("F") ? "F" : (sexoRaw.startsWith("M") ? "M" : "");
+                    const fechaHosRaw = (getNormalizedValue(row, ['fecha_hos', 'fecha_hospitalizacion', 'fechahos', 'fecha_hosp'], "") || "").trim();
+                    const hospitalizado = fechaHosRaw !== "" && fechaHosRaw !== "N/A" && fechaHosRaw !== "---";
+
+                    return { id: idx, ano, sem, fecha, hc, diagnostic, estado, apepat, apemat, nombres, nombreCompletoOriginal, edad: edadAnios, sexo, dni, localidad, hospitalizado };
                 });
 
                 addLog(`Base de datos estructurada con éxito. Total: ${dbRawData.length} registros clínicos.`);
@@ -3749,6 +3826,9 @@
             document.getElementById("titleChartPatogenos").innerText = `Tipo De Exámenes por Año - ${rangoTexto}`;
             document.getElementById("titleChartResultados").innerText = `Resultados Clínicos por Año - ${rangoTexto}`;
             document.getElementById("titleChartSectores").innerText = `Casos por Sector por Año - ${rangoTexto}`;
+            document.getElementById("titleChartEdadSexo").innerText = `Perfil por Edad y Sexo - ${rangoTexto}`;
+            document.getElementById("titleChartClasificacion").innerText = `Clasificación de Notificados - ${rangoTexto}`;
+            document.getElementById("titleChartHospitalizados").innerText = `Hospitalizados Confirmados - ${rangoTexto}`;
 
             const chartTotalBadge = document.getElementById("chartTotalBadge");
             if (chartTotalBadge) {
@@ -4062,6 +4142,186 @@
                     });
                 }
             } catch(err) { console.warn("Gráfico 6: ", err); }
+
+            // ---------- GRÁFICO 7: PERFIL POR EDAD Y SEXO ----------
+            try {
+                const canvas = document.getElementById('chartEdadSexo');
+                if (canvas) {
+                    const gruposEdad = ['< 1 año', '1-4 años', '5-11 años', '12-17 años', '18-29 años', '30-59 años', '60+ años', 'Sin dato'];
+                    const grupoDeEdad = (edadAnios) => {
+                        if (edadAnios === null || edadAnios === undefined || isNaN(edadAnios)) return 'Sin dato';
+                        if (edadAnios < 1) return '< 1 año';
+                        if (edadAnios < 5) return '1-4 años';
+                        if (edadAnios < 12) return '5-11 años';
+                        if (edadAnios < 18) return '12-17 años';
+                        if (edadAnios < 30) return '18-29 años';
+                        if (edadAnios < 60) return '30-59 años';
+                        return '60+ años';
+                    };
+
+                    const conteoEdadSexo = { F: {}, M: {} };
+                    gruposEdad.forEach(g => { conteoEdadSexo.F[g] = 0; conteoEdadSexo.M[g] = 0; });
+                    filasComparativas.forEach(d => {
+                        const g = grupoDeEdad(d.edad);
+                        if (d.sexo === 'F' || d.sexo === 'M') conteoEdadSexo[d.sexo][g]++;
+                    });
+
+                    const gruposConDatos = gruposEdad.filter(g => conteoEdadSexo.F[g] + conteoEdadSexo.M[g] > 0);
+                    const totalF = gruposConDatos.reduce((acc, g) => acc + conteoEdadSexo.F[g], 0);
+                    const totalM = gruposConDatos.reduce((acc, g) => acc + conteoEdadSexo.M[g], 0);
+                    const totalEdadSexo = totalF + totalM;
+
+                    const labelTotalEdadSexo = document.getElementById("chartEdadSexoTotal");
+                    if (labelTotalEdadSexo) {
+                        labelTotalEdadSexo.textContent = `TOTAL ${etiquetaBadge}: ${totalEdadSexo} CASOS (F: ${totalF} | M: ${totalM})`;
+                    }
+
+                    if (chartEdadSexoInstance) chartEdadSexoInstance.destroy();
+                    chartEdadSexoInstance = new Chart(canvas.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: gruposConDatos,
+                            datasets: [
+                                {
+                                    label: 'Femenino',
+                                    data: gruposConDatos.map(g => conteoEdadSexo.F[g]),
+                                    backgroundColor: '#ec4899',
+                                    borderRadius: 4
+                                },
+                                {
+                                    label: 'Masculino',
+                                    data: gruposConDatos.map(g => conteoEdadSexo.M[g]),
+                                    backgroundColor: '#3b82f6',
+                                    borderRadius: 4
+                                }
+                            ]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 }, usePointStyle: true } }
+                            },
+                            scales: {
+                                x: { beginAtZero: true, ticks: { precision: 0 } },
+                                y: { ticks: { font: { size: 10 } } }
+                            }
+                        }
+                    });
+                }
+            } catch(err) { console.warn("Gráfico 7: ", err); }
+
+            // ---------- GRÁFICO 8: CLASIFICACIÓN DE NOTIFICADOS POR AÑO ----------
+            try {
+                const canvas = document.getElementById('chartClasificacion');
+                if (canvas) {
+                    const clasPorAnio = {};
+                    aniosGrafico.forEach(yr => { clasPorAnio[yr] = { conf: 0, desc: 0, prob: 0, total: 0 }; });
+                    filasComparativas.forEach(d => {
+                        const c = clasPorAnio[d.ano];
+                        if (!c) return;
+                        c.total++;
+                        if (d.estado === "POSITIVO") c.conf++;
+                        else if (d.estado === "NEGATIVO" || d.estado === "DESCARTADO") c.desc++;
+                        else if (d.estado === "PENDIENTE") c.prob++;
+                    });
+
+                    const totalNotificados = aniosGrafico.reduce((acc, yr) => acc + clasPorAnio[yr].total, 0);
+                    const totalConfirmados = aniosGrafico.reduce((acc, yr) => acc + clasPorAnio[yr].conf, 0);
+                    const totalDescartados = aniosGrafico.reduce((acc, yr) => acc + clasPorAnio[yr].desc, 0);
+                    const totalProbables = aniosGrafico.reduce((acc, yr) => acc + clasPorAnio[yr].prob, 0);
+
+                    const labelTotalClasificacion = document.getElementById("chartClasificacionTotal");
+                    if (labelTotalClasificacion) {
+                        labelTotalClasificacion.textContent = `NOTIFICADOS ${etiquetaBadge}: ${totalNotificados} CASOS`;
+                    }
+                    const detalleClasificacion = document.getElementById("chartClasificacionDetalle");
+                    if (detalleClasificacion) {
+                        detalleClasificacion.textContent = `Confirmados: ${totalConfirmados} · Descartados: ${totalDescartados} · Probables: ${totalProbables}`;
+                    }
+
+                    const porcentajeClas = (key) => aniosGrafico.map(yr => {
+                        const c = clasPorAnio[yr];
+                        return c.total > 0 ? (c[key] / c.total * 100) : 0;
+                    });
+
+                    if (chartClasificacionInstance) chartClasificacionInstance.destroy();
+                    chartClasificacionInstance = new Chart(canvas.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: aniosGrafico.map(yr => `Año ${yr}`),
+                            datasets: [
+                                { label: 'Confirmados', data: porcentajeClas('conf'), backgroundColor: '#ef4444', borderColor: '#ffffff', borderWidth: 1, borderRadius: 3 },
+                                { label: 'Descartados', data: porcentajeClas('desc'), backgroundColor: '#10b981', borderColor: '#ffffff', borderWidth: 1, borderRadius: 3 },
+                                { label: 'Probables', data: porcentajeClas('prob'), backgroundColor: '#f59e0b', borderColor: '#ffffff', borderWidth: 1, borderRadius: 3 }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 9 }, usePointStyle: true } },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (ctx) => {
+                                            const yr = aniosGrafico[ctx.dataIndex];
+                                            const key = ctx.datasetIndex === 0 ? 'conf' : (ctx.datasetIndex === 1 ? 'desc' : 'prob');
+                                            const conteo = clasPorAnio[yr] ? clasPorAnio[yr][key] : 0;
+                                            return ` ${ctx.dataset.label}: ${conteo} (${ctx.parsed.y.toFixed(1)}%)`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: { stacked: true, ticks: { font: { size: 10 } } },
+                                y: { stacked: true, beginAtZero: true, max: 100, ticks: { callback: (v) => v + '%' } }
+                            }
+                        }
+                    });
+                }
+            } catch(err) { console.warn("Gráfico 8: ", err); }
+
+            // ---------- GRÁFICO 9: HOSPITALIZADOS CONFIRMADOS POR AÑO ----------
+            try {
+                const canvas = document.getElementById('chartHospitalizados');
+                if (canvas) {
+                    const hospPorAnio = aniosGrafico.map(yr => filasComparativas.filter(d => d.ano === yr && d.estado === "POSITIVO" && d.hospitalizado).length);
+                    const totalHosp = hospPorAnio.reduce((acc, curr) => acc + curr, 0);
+
+                    const labelTotalHosp = document.getElementById("chartHospitalizadosTotal");
+                    if (labelTotalHosp) {
+                        labelTotalHosp.textContent = `HOSPITALIZADOS ${etiquetaBadge}: ${totalHosp} CASOS`;
+                    }
+
+                    if (chartHospitalizadosInstance) chartHospitalizadosInstance.destroy();
+                    chartHospitalizadosInstance = new Chart(canvas.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: aniosGrafico.map(yr => `Año ${yr}`),
+                            datasets: [{
+                                label: 'Hospitalizados confirmados',
+                                data: hospPorAnio,
+                                backgroundColor: aniosGrafico.map(yr => colorDeAnio(yr)),
+                                borderRadius: 8,
+                                borderWidth: 1,
+                                borderColor: '#014d3a'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: { callbacks: { label: (ctx) => ` ${ctx.parsed.y} hospitalizados confirmados` } }
+                            },
+                            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                        }
+                    });
+                }
+            } catch(err) { console.warn("Gráfico 9: ", err); }
         }
 
         function renderSummaryTable() {
