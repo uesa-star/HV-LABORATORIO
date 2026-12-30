@@ -564,7 +564,7 @@
         <main class="flex-1 max-w-[1850px] w-full mx-auto p-4 md:p-6 space-y-6">
 
             <!-- ================= 2. KPIs DE ALTO IMPACTO ================= -->        
-            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-3.5 font-bold">            
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-9 gap-3.5 font-bold">            
                 
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between min-h-[100px] hover:shadow-md transition-shadow">                
                     <div>                    
@@ -653,6 +653,16 @@
                         <i class="fa-solid fa-map-location-dot text-base"></i>                
                     </div>            
                 </div>        
+                <div id="kpiDefuncionesCard" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between min-h-[100px] hover:shadow-md transition-shadow">
+                    <div>
+                        <p class="text-[9px] font-bold text-slate-400 uppercase tracking-wider">DEFUNCIONES</p>
+                        <h3 id="kpiDefunciones" class="text-xl font-extrabold text-rose-700 mt-1 leading-none">...</h3>
+                        <p id="kpiDefuncionesSub" class="text-[9px] text-rose-600 mt-2 font-semibold">Cargando...</p>
+                    </div>
+                    <div class="bg-rose-50 p-2.5 text-rose-600 rounded-full shrink-0 shadow-inner">
+                        <i class="fa-solid fa-heart-crack text-base"></i>
+                    </div>
+                </div>
             </section>
 
             <!-- ================= 3. SECCIÓN DE GRÁFICOS ANALÍTICOS ================= -->        
@@ -841,6 +851,25 @@
                         </div>
                     </div>
                     <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Solo casos Confirmados con fecha de hospitalización (fecha_hos) · <span id="chartHospitalizadosDetalle"></span></p>
+                </div>
+
+                <!-- ================= GRÁFICO 12: DEFUNCIONES POR EDAD Y SEXO ================= -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/85 shadow-sm flex flex-col justify-between hover:shadow-lg transition-all lg:col-span-2">
+                    <div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-3">
+                            <h3 id="titleChartDefunciones" class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Defunciones por Edad y Sexo</h3>
+                            <div class="flex flex-col items-start sm:items-end gap-1.5">
+                                <span class="text-[9px] font-black text-rose-700 bg-rose-50 px-3 py-1.5 rounded-full uppercase whitespace-nowrap border border-rose-200 shadow-sm">Defunciones · Fecha_def</span>
+                                <span id="chartDefuncionesTotal" class="text-[10px] font-black text-rose-800 bg-rose-100 border border-rose-300 px-3.5 py-1.5 rounded-full uppercase whitespace-nowrap shadow-sm">
+                                    Cargando...
+                                </span>
+                            </div>
+                        </div>
+                        <div class="relative h-72 w-full mt-2">
+                            <canvas id="chartDefunciones"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-slate-400 text-center mt-3 font-semibold">Registros con fecha de defunción (fecha_def) por grupo de edad y sexo · <span id="chartDefuncionesDetalle"></span></p>
                 </div>
 
                 <!-- ================= GRÁFICO 6: CASOS POR AGRUPACIÓN / SECTOR ================= -->
@@ -1746,6 +1775,7 @@
         let chartHospitalizadosInstance = null;
         let chartEnfClasifInstance = null;
         let chartOportunidadInstance = null;
+        let chartDefuncionesInstance = null;
 
         let detectedColumnMap = {};
 
@@ -3806,6 +3836,8 @@
                     const sexo = sexoRaw.startsWith("F") ? "F" : (sexoRaw.startsWith("M") ? "M" : "");
                     const fechaHosRaw = (getNormalizedValue(row, ['fecha_hos', 'fecha_hospitalizacion', 'fechahos', 'fecha_hosp'], "") || "").trim();
                     const hospitalizado = fechaHosRaw !== "" && fechaHosRaw !== "N/A" && fechaHosRaw !== "---";
+                    const fechaDefRaw = (getNormalizedValue(row, ['fecha_def', 'fechadef', 'fecha_defuncion', 'fecha_fallecimiento', 'fecha_muerte'], "") || "").trim();
+                    const fallecido = fechaDefRaw !== "" && fechaDefRaw !== "N/A" && fechaDefRaw !== "---" && fechaDefRaw !== "0";
 
                     // Pestaña INDIVIDUAL: agrupación/sector real (NOMBRE_AGRUP) y fechas para oportunidad de notificación
                     const agrupRaw = (getNormalizedValue(row, ['nombre_agrup', 'nombreagrup', 'agrupacion'], "") || "").toUpperCase().trim();
@@ -3813,7 +3845,7 @@
                     const fechaIniMs = parseFechaMs(getNormalizedValue(row, ['fecha_ini', 'fechaini', 'fecha_inicio', 'fecha_inicio_sintomas'], ""));
                     const fechaNotMs = parseFechaMs(getNormalizedValue(row, ['fecha_not', 'fechanot', 'fecha_notificacion'], ""));
 
-                    return { id: idx, ano, sem, fecha, hc, diagnostic, estado, apepat, apemat, nombres, nombreCompletoOriginal, edad: edadAnios, sexo, dni, localidad, hospitalizado, agrupSector, fechaIniMs, fechaNotMs };
+                    return { id: idx, ano, sem, fecha, hc, diagnostic, estado, apepat, apemat, nombres, nombreCompletoOriginal, edad: edadAnios, sexo, dni, localidad, hospitalizado, fallecido, agrupSector, fechaIniMs, fechaNotMs };
                 });
 
                 addLog(`Base de datos estructurada con éxito. Total: ${dbRawData.length} registros clínicos.`);
@@ -4166,6 +4198,16 @@
             });
             document.getElementById("kpiSectorText").textContent = maxSector;
 
+            // KPI de defunciones: registros con fecha_def (fecha de defuncion) en la data filtrada
+            const defunciones = filteredData.filter(d => d.fallecido);
+            const defConfirmadas = defunciones.filter(d => d.estado === "POSITIVO").length;
+            const defDescartadas = defunciones.filter(d => d.estado === "NEGATIVO" || d.estado === "DESCARTADO").length;
+            const defProbables = defunciones.length - defConfirmadas - defDescartadas;
+            const kpiDef = document.getElementById("kpiDefunciones");
+            if (kpiDef) kpiDef.textContent = defunciones.length;
+            const kpiDefSub = document.getElementById("kpiDefuncionesSub");
+            if (kpiDefSub) kpiDefSub.textContent = `Confirmadas: ${defConfirmadas} · Descartadas: ${defDescartadas}` + (defProbables > 0 ? ` · Probables: ${defProbables}` : '');
+
             let totalMuestrasEspecificadas = filteredData.filter(d => d.diagnostic !== "No especificado" && d.diagnostic !== "---").length;
             document.getElementById("kpiPatogeno").textContent = totalMuestrasEspecificadas;
 
@@ -4223,6 +4265,7 @@
             document.getElementById("titleChartHospitalizados").innerText = `Hospitalizados vs Confirmados por Semana - ${rangoTexto}`;
             document.getElementById("titleChartEnfClasif").innerText = `Clasificación por Enfermedad - ${rangoTexto}`;
             document.getElementById("titleChartOportunidad").innerText = `Oportunidad de Notificación - ${rangoTexto}`;
+            document.getElementById("titleChartDefunciones").innerText = `Defunciones por Edad y Sexo - ${esComparativo ? "Todos los Años" : `Año ${filterYearVal}`}`;
 
             const chartTotalBadge = document.getElementById("chartTotalBadge");
             if (chartTotalBadge) {
@@ -4913,6 +4956,116 @@
                     });
                 }
             } catch(err) { console.warn("Gráfico 9: ", err); }
+
+            // ---------- GRÁFICO 12: DEFUNCIONES POR GRUPO DE EDAD Y SEXO ----------
+            try {
+                const canvas = document.getElementById('chartDefunciones');
+                if (canvas) {
+                    const gruposEdadDef = ['0-9 años', '10-19 años', '20-29 años', '30-39 años', '40-49 años', '50-59 años', '60-69 años', '70-79 años', '80+ años'];
+                    const grupoEdadDef = (edadAnios) => {
+                        if (edadAnios === null || edadAnios === undefined || isNaN(edadAnios)) return 'Sin dato';
+                        if (edadAnios < 10) return '0-9 años';
+                        if (edadAnios < 20) return '10-19 años';
+                        if (edadAnios < 30) return '20-29 años';
+                        if (edadAnios < 40) return '30-39 años';
+                        if (edadAnios < 50) return '40-49 años';
+                        if (edadAnios < 60) return '50-59 años';
+                        if (edadAnios < 70) return '60-69 años';
+                        if (edadAnios < 80) return '70-79 años';
+                        return '80+ años';
+                    };
+
+                    // Usa la misma data filtrada de los KPIs (con "Todos los Años" incluye todos los anos disponibles de la base)
+                    const filasDefunciones = filteredData.filter(d => d.fallecido);
+                    const conteoDef = { F: {}, M: {} };
+                    gruposEdadDef.concat(['Sin dato']).forEach(g => { conteoDef.F[g] = 0; conteoDef.M[g] = 0; });
+                    filasDefunciones.forEach(d => {
+                        const g = grupoEdadDef(d.edad);
+                        if (d.sexo === 'F' || d.sexo === 'M') conteoDef[d.sexo][g]++;
+                    });
+
+                    const gruposDefVisibles = gruposEdadDef.concat((conteoDef.F['Sin dato'] + conteoDef.M['Sin dato']) > 0 ? ['Sin dato'] : []);
+                    const totalDefF = gruposDefVisibles.reduce((acc, g) => acc + conteoDef.F[g], 0);
+                    const totalDefM = gruposDefVisibles.reduce((acc, g) => acc + conteoDef.M[g], 0);
+                    const totalDef = filasDefunciones.length;
+                    const defConf = filasDefunciones.filter(d => d.estado === 'POSITIVO').length;
+                    const defDesc = filasDefunciones.filter(d => d.estado === 'NEGATIVO' || d.estado === 'DESCARTADO').length;
+                    const defProb = totalDef - defConf - defDesc;
+                    const totalCasosFiltrados = filteredData.length;
+                    const pctDefCasos = totalCasosFiltrados > 0 ? ((totalDef / totalCasosFiltrados) * 100).toFixed(1) : '0.0';
+                    const badgeDef = esComparativo ? 'TODOS LOS AÑOS' : `AÑO ${filterYearVal}`;
+
+                    const labelTotalDef = document.getElementById("chartDefuncionesTotal");
+                    if (labelTotalDef) {
+                        labelTotalDef.textContent = `${badgeDef}: ${totalDef} ${totalDef === 1 ? 'DEFUNCIÓN' : 'DEFUNCIONES'} (F: ${totalDefF} | M: ${totalDefM})`;
+                    }
+                    const detalleDef = document.getElementById("chartDefuncionesDetalle");
+                    if (detalleDef) {
+                        detalleDef.textContent = totalDef > 0
+                            ? `${esComparativo ? 'Todos los años de la base' : 'Año ' + filterYearVal} · Defunciones / casos filtrados: ${pctDefCasos}% · Confirmadas: ${defConf} · Descartadas: ${defDesc}${defProb > 0 ? ' · Probables: ' + defProb : ''}`
+                            : 'No hay defunciones registradas con los filtros seleccionados';
+                    }
+
+                    const maxDef = Math.max(1, ...gruposDefVisibles.map(g => Math.max(conteoDef.F[g], conteoDef.M[g])));
+                    if (chartDefuncionesInstance) chartDefuncionesInstance.destroy();
+                    chartDefuncionesInstance = new Chart(canvas.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: gruposDefVisibles,
+                            datasets: [
+                                {
+                                    label: 'Femenino',
+                                    data: gruposDefVisibles.map(g => conteoDef.F[g]),
+                                    backgroundColor: '#ec4899',
+                                    hoverBackgroundColor: '#db2777',
+                                    borderRadius: 4,
+                                    barPercentage: 0.82,
+                                    categoryPercentage: 0.78
+                                },
+                                {
+                                    label: 'Masculino',
+                                    data: gruposDefVisibles.map(g => conteoDef.M[g]),
+                                    backgroundColor: '#3b82f6',
+                                    hoverBackgroundColor: '#2563eb',
+                                    borderRadius: 4,
+                                    barPercentage: 0.82,
+                                    categoryPercentage: 0.78
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 }, usePointStyle: true } },
+                                tooltip: {
+                                    callbacks: {
+                                        title: (items) => items.length ? `Edad: ${items[0].label}` : '',
+                                        label: (ctx) => {
+                                            const valor = Number(ctx.parsed.y) || 0;
+                                            const pct = totalDef > 0 ? (valor / totalDef * 100).toFixed(1) : '0.0';
+                                            return ` ${ctx.dataset.label}: ${valor} defunci${valor === 1 ? 'ón' : 'ones'} (${pct}% del total)`;
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    grid: { display: false },
+                                    ticks: { font: { size: 9 }, color: '#334155', maxRotation: 0, autoSkip: false }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    suggestedMax: Math.max(4, maxDef),
+                                    ticks: { precision: 0 },
+                                    title: { display: true, text: 'N.º de defunciones', font: { size: 9 } }
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch(err) { console.warn("Gráfico Defunciones: ", err); }
 
             // ---------- GRÁFICO 11: CLASIFICACIÓN POR ENFERMEDAD (CONFIRMADOS / DESCARTADOS / PROBABLES) ----------
             try {
