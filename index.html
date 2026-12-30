@@ -4,7 +4,7 @@
     <meta charset="UTF-8">    
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- SEGURIDAD: Política de seguridad de contenido + anti-clickjacking -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; connect-src 'self' https://docs.google.com https://api.allorigins.win https://api.codetabs.com https://corsproxy.io; frame-ancestors 'none'; object-src 'none'; base-uri 'self';">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; connect-src 'self' https://docs.google.com https://www.who.int https://api.microlink.io https://api.allorigins.win https://api.codetabs.com https://api.rss2json.com https://www.dge.gob.pe https://corsproxy.io; frame-ancestors 'none'; object-src 'none'; base-uri 'self';">
     <title>Hospital de Ventanilla - Gestión de Laboratorio y Vigilancia Epidemiológica</title>    
     
     <!-- Tailwind CSS para diseño moderno -->    
@@ -286,11 +286,13 @@
         <section class="bg-brand-burgundy text-rose-100 px-6 sm:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-bold shrink-0 shadow-lg relative z-10">        
             <div class="flex items-center gap-4 overflow-hidden w-full md:flex-1">            
                 <div class="overflow-hidden relative w-full flex items-center select-none cursor-pointer" onclick="openAlertsModal()">                
-                    <div id="liveAlertTicker" class="animate-marquee flex gap-16 whitespace-nowrap tracking-wide text-rose-200">                    
-                        <span>🌍 <strong>OMS GLOBAL:</strong> Alerta de la OPS/OMS por brote masivo de Sarampión ante el flujo del Mundial 2026.</span>                    
-                        <span>🇵🇪 <strong>CDC PERÚ:</strong> Alerta Epidemiológica por Sarampión y Dengue grave en territorio nacional.</span>                    
-                        <span>🇧🇷 <strong>VIGILANCIA FRONTERA:</strong> Transmisión de Fiebre de Oropouche en la frontera con Brasil (Acre).</span>                
-                    </div>            
+                    <div id="liveAlertTicker" class="animate-marquee flex gap-16 whitespace-nowrap tracking-wide text-rose-200">
+                        <span>🌍 <strong>OMS GLOBAL:</strong> Síndrome respiratorio de Oriente Medio (MERS) - China (20 dic 2026).</span>
+                        <span>🌎 <strong>OPS/OMS AMÉRICAS:</strong> Alerta epidemiológica: Hantavirus en la Región de las Américas (11 dic 2026).</span>
+                        <span>🇵🇪 <strong>CDC PERÚ:</strong> CDC Perú y CDC de EE.UU. fortalecen modelos predictivos y alertas tempranas frente al dengue (11 dic 2026).</span>
+                        <span>🏥 <strong>VENTANILLA (HOJA INDIVIDUAL):</strong> 2,302 registros · 1,321 positivos · 2026: 289 notificados, 278 dengue (93 positivos) · defunciones: 15.</span>
+                        <span>🔄 <strong>ACTUALIZADO:</strong> Fuentes oficiales OMS · OPS/OMS · CDC Perú/DGE (respaldo verificado 30 Dic 2026).</span>
+                    </div>
                 </div>        
             </div>
             <button onclick="openAlertsModal()" class="bg-[#e03d5b] hover:bg-[#c9324c] text-white px-5 py-2 rounded-xl text-xs font-black flex items-center gap-2 shadow-md border border-rose-400/30 shrink-0 hover:scale-102 transition-all uppercase tracking-wider no-print">
@@ -1140,11 +1142,15 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-start">
-                    <span class="bg-[#003823] text-emerald-400 border border-emerald-500/20 text-[9px] px-3.5 py-1.5 rounded-full font-black uppercase tracking-widest flex items-center gap-1.5 shadow-inner">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> SINC EN VIVO...
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span id="alertSyncBadge" class="bg-amber-500/10 text-amber-300 border border-amber-400/30 text-[9px] px-3.5 py-1.5 rounded-full font-black uppercase tracking-widest flex items-center gap-1.5 shadow-inner">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> CARGANDO FUENTES OFICIALES...
                     </span>
+                    <button type="button" onclick="refrescarAlertasManual()" class="bg-slate-800/70 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[9px] px-3.5 py-1.5 rounded-full font-black uppercase tracking-widest transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-right"></i> ACTUALIZAR ALERTAS
+                    </button>
                 </div>
+                <div id="alertLastUpdate" class="text-[9px] text-slate-400 font-bold uppercase tracking-wider -mt-3"></div>
 
                 <div class="grid grid-cols-3 gap-2 border-b border-slate-800/60 pb-3">
                     <button id="tabOms" onclick="switchAlertTab('oms')" class="py-2.5 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border border-slate-850 bg-slate-900/40 text-slate-400 hover:text-white"><i class="fa-solid fa-globe mr-1"></i> ALERTA OMS / OPS GLOBAL</button>
@@ -1152,13 +1158,16 @@
                     <button id="tabReg" onclick="switchAlertTab('reg')" class="py-2.5 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border border-[#f59e0b]/40 text-[#f59e0b] bg-[#f59e0b]/10"><i class="fa-solid fa-flag mr-1"></i> REPUNTES EN LA REGIÓN</button>
                 </div>
 
-                <div id="alertTabContent" class="space-y-4">
+                <div id="alertTabContent" class="space-y-4 max-h-[58vh] overflow-y-auto custom-scrollbar pr-1">
                     <!-- Cargando contenido dinámico -->
                 </div>
 
-                <div class="flex flex-col sm:flex-row justify-between items-center text-[8px] text-slate-500 border-t border-slate-800/80 pt-4 gap-2 font-bold tracking-widest uppercase">
-                    <p>DIRECCIÓN DE EPIDEMIOLOGÍA Y SALUD AMBIENTAL (UESA)</p>
-                    <p>CONECTADO A LA RED INTEGRAL DE LABORATORIOS CALLAO</p>
+                <div class="flex flex-col gap-2 text-[8px] text-slate-500 border-t border-slate-800/80 pt-4 font-bold tracking-widest uppercase">
+                    <div class="flex flex-col sm:flex-row justify-between items-center gap-2">
+                        <p>DIRECCIÓN DE EPIDEMIOLOGÍA Y SALUD AMBIENTAL (UESA)</p>
+                        <p>CONECTADO A LA RED INTEGRAL DE LABORATORIOS CALLAO</p>
+                    </div>
+                    <p id="alertSourcesFooter" class="normal-case tracking-normal text-[9px] text-slate-500">Fuentes oficiales: OMS · OPS/OMS · CDC Perú / DGE · MINSA · El Peruano</p>
                 </div>
 
             </div>
@@ -1227,7 +1236,7 @@
                 <form onsubmit="handleAdminLogin(event)" class="w-full flex flex-col gap-3 text-left">
                     <div>
                         <label class="block text-slate-500 uppercase tracking-wide mb-1 font-black text-[8px]">Usuario Administrador</label>
-                        <input id="adminUser" type="text" placeholder="Usuario (ADMIN)" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[11px] rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#014d3a] h-[38px] uppercase">
+                        <input id="adminUser" type="text" placeholder="Usuario (UESA)" required class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-[11px] rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#014d3a] h-[38px] uppercase">
                     </div>
                     <div>
                         <label class="block text-slate-500 uppercase tracking-wide mb-1 font-black text-[8px]">Contraseña de Red</label>
@@ -2932,38 +2941,44 @@
             }
         }
 
+        // ACCESO ADM: titular UESA con clave por defecto; también acepta clave personalizada guardada en este navegador.
+        const DEFAULT_ADM_USER = "UESA";
+        const DEFAULT_ADM_PASS_HASH = "bd643016c663b882e0173b51b6f6579275b57ba13bae1291e77998ab123813a0";
+        const DEFAULT_ADM_EMAIL = "uesa@hospitaldeventanilla.gob.pe";
+
         function handleAdminLogin(event) {
             event.preventDefault();
             const user = document.getElementById("adminUser").value.trim().toUpperCase();
             const pass = document.getElementById("adminPass").value.trim();
             const errorMsg = document.getElementById("adminLoginError");
-            // SEGURIDAD: sin clave por defecto en el código; primera vez se crea vía recupero UESA
             const savedHash = localStorage.getItem("sino_adm_pass");
+            const passHash = hashPin(pass, "ADM-UESA");
 
-            if (!savedHash) {
-                errorMsg.innerText = "Sin clave inicial. Defina su clave con el recupero UESA.";
-                errorMsg.classList.remove("hidden");
-                toggleAdminRecovery();
-                return;
-            }
-
-            // Migración: clave antigua en texto plano se actualiza a hash al entrar
             let admOk = false;
-            if (/^[a-f0-9]{64}$/.test(savedHash)) {
-                admOk = (user === "ADMIN" && hashPin(pass, "ADM-UESA") === savedHash);
-            } else {
-                admOk = (user === "ADMIN" && pass === savedHash);
-                if (admOk) localStorage.setItem("sino_adm_pass", hashPin(pass, "ADM-UESA"));
+            // 1) Acceso titular UESA con la clave por defecto (funciona aunque exista una clave antigua o personalizada)
+            if (user === DEFAULT_ADM_USER && passHash === DEFAULT_ADM_PASS_HASH) {
+                admOk = true;
+                try { localStorage.setItem("sino_adm_pass", DEFAULT_ADM_PASS_HASH); } catch (e) {}
+            } else if (savedHash && (user === DEFAULT_ADM_USER || user === "ADMIN")) {
+                // 2) Clave personalizada guardada localmente (recupero o cambio de clave) y compatibilidad con usuario ADMIN
+                if (/^[a-f0-9]{64}$/.test(savedHash)) {
+                    admOk = (passHash === savedHash);
+                } else {
+                    admOk = (pass === savedHash);
+                    if (admOk) { try { localStorage.setItem("sino_adm_pass", passHash); } catch (e) {} }
+                }
             }
 
             if (admOk) {
+                try { localStorage.setItem("sino_adm_user", user); } catch (e) {}
                 errorMsg.classList.add("hidden");
                 closeAdminLoginModal();
                 isAdminLoggedIn = true;
                 openAdminAuditModal();
                 showToast("Acceso de Administrador validado con éxito.", "success");
+                addLog("Acceso ADM validado para " + user + " (" + DEFAULT_ADM_EMAIL + ").");
             } else {
-                errorMsg.innerText = "❌ Credenciales incorrectas para el rol ADM.";
+                errorMsg.innerText = "❌ Usuario o clave incorrectos. Titular: UESA.";
                 errorMsg.classList.remove("hidden");
                 triggerShakingEffect(event.target);
             }
@@ -3058,10 +3073,11 @@
                 return;
             }
             localStorage.setItem("sino_adm_pass", hashPin(p1, "ADM-UESA"));
+            localStorage.setItem("sino_adm_user", DEFAULT_ADM_USER);
             admRecoveryCode = null;
             admRecoveryExpires = 0;
             admRecoveryTries = 0;
-            document.getElementById("adminUser").value = "ADMIN";
+            document.getElementById("adminUser").value = DEFAULT_ADM_USER;
             document.getElementById("adminPass").value = p1;
             msg.innerText = "✔ Nueva clave guardada solo en tu Chrome UESA.";
             msg.className = "text-[10px] font-extrabold uppercase text-center py-2 px-3 rounded-xl text-emerald-700 bg-emerald-50 border border-emerald-200";
@@ -3077,7 +3093,16 @@
             const n1 = (document.getElementById("admChNew1").value || "").trim();
             const n2 = (document.getElementById("admChNew2").value || "").trim();
             const savedHash = localStorage.getItem("sino_adm_pass") || "";
-            if (!savedHash || hashPin(cur, "ADM-UESA") !== savedHash) {
+            let claveActualOk = false;
+            if (/^[a-f0-9]{64}$/.test(savedHash)) {
+                claveActualOk = (hashPin(cur, "ADM-UESA") === savedHash);
+            } else if (savedHash) {
+                claveActualOk = (cur === savedHash);
+            }
+            if (!claveActualOk) {
+                claveActualOk = (hashPin(cur, "ADM-UESA") === DEFAULT_ADM_PASS_HASH);
+            }
+            if (!claveActualOk) {
                 showToast("La clave actual es incorrecta.", "error");
                 return;
             }
@@ -3902,6 +3927,10 @@
                 enfermedadMax: enfermedadMax,
                 maxCasosEnf: maxCasosEnf
             };
+
+            // Actualiza marquesina y pestaña regional con los datos reales de la hoja INDIVIDUAL
+            alertasSheetUpdatedAt = Date.now();
+            try { renderAlertasGlobales(); } catch (e) {}
         }
 
         // ===== FILTRO MULTIPLE POR TIPO DE PRUEBA / ENFERMEDAD (CHECKBOXES) =====
@@ -5974,12 +6003,862 @@
             return dataset;
         }
 
+        // ===== ALERTAS EPIDEMIOLÓGICAS EN VIVO DESDE FUENTES OFICIALES =====
+        const ALERT_SNAPSHOT_FECHA = "30 Dic 2026";
+        const ALERT_CACHE_KEY = "sino_alertas_live_v2";
+        const ALERT_PAHO_TTL_MS = 3 * 60 * 60 * 1000;
+        const ALERT_REFRESH_MIN_MS = 2 * 60 * 1000;
+        const ALERT_URLS = {
+            who: "https://www.who.int/es/emergencies/disease-outbreak-news",
+            paho: "https://www.paho.org/es/alertas-actualizaciones-epidemiologicas",
+            cdc: "https://www.dge.gob.pe/portalnuevo/",
+            minsa: "https://www.gob.pe/institucion/minsa/noticias",
+            peruano: "https://busquedas.elperuano.pe/dispositivo/EX/2583230-2",
+            hoja: "https://docs.google.com/spreadsheets/d/1TJaDJ5U7M3RZYgfAR6LI3kFTABBH0UYb/edit"
+        };
+        const ALERT_SNAPSHOT_WHO = [
+            {"ItemDefaultUrl":"/2026-DON638","PublicationDateAndTime":"2026-12-20T16:27:18Z","TitleSuffix":"","UseOverrideTitle":true,"Title":"Middle East respiratory syndrome (MERS) - China","OverrideTitle":"Middle East respiratory syndrome (MERS) - China","FormattedDate":"20 December 2026"},
+            {"ItemDefaultUrl":"/2026-DON634","PublicationDateAndTime":"2026-12-19T19:00:00Z","TitleSuffix":"","UseOverrideTitle":false,"Title":"Nipah virus infection-India","OverrideTitle":"","FormattedDate":"19 December 2026"},
+            {"ItemDefaultUrl":"/2026-DON633","PublicationDateAndTime":"2026-12-18T19:00:00Z","TitleSuffix":"","UseOverrideTitle":true,"Title":"Mpox clade Ia-Germany","OverrideTitle":"Mpox clade Ia, Germany","FormattedDate":"18 December 2026"},
+            {"ItemDefaultUrl":"/2026-DON637","PublicationDateAndTime":"2026-12-18T19:00:00Z","TitleSuffix":"","UseOverrideTitle":true,"Title":"Yellow fever - WHO African Region","OverrideTitle":"Yellow fever - WHO African Region","FormattedDate":"18 December 2026"},
+            {"ItemDefaultUrl":"/2026-DON636","PublicationDateAndTime":"2026-12-18T18:10:06Z","TitleSuffix":"","UseOverrideTitle":false,"Title":"Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo","OverrideTitle":"","FormattedDate":"18 December 2026"},
+            {"ItemDefaultUrl":"/2026-DON635","PublicationDateAndTime":"2026-12-15T19:00:00Z","TitleSuffix":"","UseOverrideTitle":true,"Title":"WHO’s Global Public Health Intelligence Activities – 2025","OverrideTitle":"WHO’s Global Public Health Intelligence Activities – 2025","FormattedDate":"15 December 2026"},
+            {"ItemDefaultUrl":"/2026-DON632","PublicationDateAndTime":"2026-12-04T20:00:00Z","TitleSuffix":"","UseOverrideTitle":true,"Title":"Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo","OverrideTitle":"Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo","FormattedDate":"4 December 2026"},
+            {"ItemDefaultUrl":"/2026-DON631","PublicationDateAndTime":"2026-12-03T16:03:26Z","TitleSuffix":"","UseOverrideTitle":true,"Title":"Arboviral diseases (chikungunya, dengue, Zika) - Global","OverrideTitle":"Arboviral diseases (chikungunya, dengue, Zika) - Global","FormattedDate":"3 December 2026"},
+            {"ItemDefaultUrl":"/2026-DON629","PublicationDateAndTime":"2026-11-24T19:00:00Z","TitleSuffix":"","UseOverrideTitle":true,"Title":"Influenza A(H5N1) - United States of America","OverrideTitle":"Influenza A(H5N1) - United States of America","FormattedDate":"24 November 2026"},
+            {"ItemDefaultUrl":"/2026-DON628","PublicationDateAndTime":"2026-11-23T19:00:00Z","TitleSuffix":"","UseOverrideTitle":true,"Title":"Circulating vaccine-derived poliovirus type 1 – Syrian Arab Republic","OverrideTitle":"Circulating vaccine-derived poliovirus type 1 – Syrian Arab Republic","FormattedDate":"23 November 2026"},
+            {"ItemDefaultUrl":"/2026-DON630","PublicationDateAndTime":"2026-11-20T19:00:00Z","TitleSuffix":"","UseOverrideTitle":true,"Title":"Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo, Kenya and Nigeria","OverrideTitle":"Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo, Kenya and Nigeria","FormattedDate":"20 November 2026"},
+            {"ItemDefaultUrl":"/2026-DON627","PublicationDateAndTime":"2026-11-17T19:00:00Z","TitleSuffix":"","UseOverrideTitle":true,"Title":"Chikungunya virus disease - Switzerland","OverrideTitle":"Chikungunya virus disease - Switzerland","FormattedDate":"17 November 2026"},
+            {"ItemDefaultUrl":"/2026-DON626","PublicationDateAndTime":"2026-11-13T19:00:00Z","TitleSuffix":"","UseOverrideTitle":true,"Title":"Middle East respiratory syndrome (MERS) – Qatar","OverrideTitle":"Middle East respiratory syndrome (MERS) – Qatar","FormattedDate":"13 November 2026"},
+            {"ItemDefaultUrl":"/2026-DON625","PublicationDateAndTime":"2026-11-06T20:42:12Z","TitleSuffix":"","UseOverrideTitle":true,"Title":"Ebola disease caused by Bundibugyo virus, Democratic Republic of the Congo, Kenya and Nigeria","OverrideTitle":"Ebola disease caused by Bundibugyo virus - Democratic Republic of the Congo, Kenya and Nigeria","FormattedDate":"6 November 2026"}
+        ].map(function(x) {
+            const rawT = (x.UseOverrideTitle && x.OverrideTitle) ? x.OverrideTitle : x.Title;
+            const slug = x.ItemDefaultUrl || "";
+            return {
+                title: traducirTituloOMS(rawT),
+                date: String(x.PublicationDateAndTime || "").slice(0, 10),
+                url: /^https?:\/\//i.test(slug) ? slug : (ALERT_URLS.who + "/item" + (slug.startsWith("/") ? slug : "/" + slug))
+            };
+        }).filter(function(x) { return x.date && !/Inteligencia de Salud Pública Global|Global Public Health Intelligence/i.test(x.title); });
+        const ALERT_SNAPSHOT_PAHO = [
+         {
+          "date": "2026-12-11",
+          "dateLabel": "11 Dic 2026",
+          "title": "Alerta epidemiológica: Hantavirus en la Región de las Américas - 11 de diciembre del 2026",
+          "url": "https://www.paho.org/es/documentos/alerta-epidemiologica-hantavirus-region-americas-11-diciembre-2026"
+         },
+         {
+          "date": "2026-12-10",
+          "dateLabel": "10 Dic 2026",
+          "title": "Alerta Epidemiológica: Fiebre amarilla en la Región de las Américas - 10 de diciembre del 2026",
+          "url": "https://www.paho.org/es/documentos/alerta-epidemiologica-fiebre-amarilla-region-americas-10-diciembre-2026"
+         },
+         {
+          "date": "2026-12-04",
+          "dateLabel": "4 Dic 2026",
+          "title": "Actualización Epidemiológica Fiebres hemorrágicas por arenavirus en la Región de las Américas - 4 de diciembre del 2026",
+          "url": "https://www.paho.org/es/documentos/actualizacion-epidemiologica-fiebres-hemorragicas-por-arenavirus-region-americas-4"
+         },
+         {
+          "date": "2026-11-30",
+          "dateLabel": "30 Nov 2026",
+          "title": "Alerta Epidemiológica - Emergencia de Enterobacterales productores de múltiples carbapenemasas en Latinoamérica y el Caribe - 30 de noviembre del 2026",
+          "url": "https://www.paho.org/es/documentos/alerta-epidemiologica-emergencia-enterobacterales-productores-multiples-carbapenemasas"
+         },
+         {
+          "date": "2026-11-24",
+          "dateLabel": "24 Nov 2026",
+          "title": "Alerta Epidemiológica - Mpox en la Región de las Américas - 24 de noviembre del 2026",
+          "url": "https://www.paho.org/es/documentos/alerta-epidemiologica-mpox-region-americas-24-noviembre-2026"
+         },
+         {
+          "date": "2026-11-24",
+          "dateLabel": "24 Nov 2026",
+          "title": "Alerta epidemiológica Influenza aviar A(H5N1) en la Región de las Américas - 24 de noviembre del 2026",
+          "url": "https://www.paho.org/es/documentos/alerta-epidemiologica-influenza-aviar-ah5n1-region-americas-24-noviembre-2026"
+         },
+         {
+          "date": "2026-11-17",
+          "dateLabel": "17 Nov 2026",
+          "title": "Alerta Epidemiológica: Recolección y consumo de hongos silvestres en la Región de las Américas, 17 de noviembre del 2026",
+          "url": "https://www.paho.org/es/documentos/alerta-epidemiologica-recoleccion-consumo-hongos-silvestres-region-americas-17-noviembre"
+         },
+         {
+          "date": "2026-11-17",
+          "dateLabel": "17 Nov 2026",
+          "title": "Alerta Epidemiológica - Influenza estacional y otros virus respiratorios: inicio temporada hemisferio norte - 17 de noviembre del 2026",
+          "url": "https://www.paho.org/es/documentos/alerta-epidemiologica-influenza-estacional-otros-virus-respiratorios-inicio-temporada-0"
+         },
+         {
+          "date": "2026-10-20",
+          "dateLabel": "20 Oct 2026",
+          "title": "Actualización Epidemiológica: Dengue y chikungunya en la Región de las Américas - 20 de octubre del 2026.",
+          "url": "https://www.paho.org/es/documentos/actualizacion-epidemiologica-dengue-chikungunya-region-americas-20-octubre-2026"
+         },
+         {
+          "date": "2026-10-16",
+          "dateLabel": "16 Oct 2026",
+          "title": "Alerta Epidemiológica: Miasis por Cochliomyia hominivorax en la Región de las Américas, 16 de octubre del 2026.",
+          "url": "https://www.paho.org/es/documentos/alerta-epidemiologica-miasis-por-cochliomyia-hominivorax-region-americas-16-octubre-2026"
+         },
+         {
+          "date": "2026-08-26",
+          "dateLabel": "26 Ago 2026",
+          "title": "Actualización epidemiológica Influenza aviar A(H5) en la Región de las Américas - 26 de agosto del 2026",
+          "url": "https://www.paho.org/es/documentos/actualizacion-epidemiologica-influenza-aviar-ah5-region-americas-26-agosto-2026"
+         },
+         {
+          "date": "2026-08-07",
+          "dateLabel": "7 Ago 2026",
+          "title": "Alerta Epidemiológica Sarampión en la Región de las Américas - 7 de agosto del 2026",
+          "url": "https://www.paho.org/es/documentos/alerta-epidemiologica-sarampion-region-americas-7-agosto-2026"
+         },
+         {
+          "date": "2026-07-09",
+          "dateLabel": "9 Jul 2026",
+          "title": "Alerta Epidemiológica: Dermatofilosis por Dermatophilus congolensis - 9 de julio del 2026",
+          "url": "https://www.paho.org/es/documentos/alerta-epidemiologica-dermatofilosis-por-dermatophilus-congolensis-9-julio-2026"
+         },
+         {
+          "date": "2026-07-01",
+          "dateLabel": "1 Jul 2026",
+          "title": "Alerta Epidemiológica Influenza estacional y otros virus respiratorios en el hemisferio sur - 1 de julio del 2026",
+          "url": "https://www.paho.org/es/documentos/alerta-epidemiologica-influenza-estacional-otros-virus-respiratorios-hemisferio-sur-1"
+         },
+         {
+          "date": "2026-06-11",
+          "dateLabel": "11 Jun 2026",
+          "title": "Alerta Epidemiológica: Difteria en la Región de las Américas - 11 junio del 2026",
+          "url": "https://www.paho.org/es/documentos/alerta-epidemiologica-difteria-region-americas-11-junio-2026"
+         },
+         {
+          "date": "2026-05-29",
+          "dateLabel": "29 May 2026",
+          "title": "Alerta Epidemiológica: Sarampión en la Región de las Américas - 29 mayo del 2026.",
+          "url": "https://www.paho.org/es/documentos/alerta-epidemiologica-sarampion-region-americas-29-mayo-2026"
+         }
+        ];
+        const ALERT_SNAPSHOT_CDC = [
+         {
+          "title": "El CDC culminó satisfactoriamente los talleres presenciales del Programa de Entrenamiento en Epidemiología de Campo – Nivel Intermedio, cohorte 2026",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/el-cdc-culmino-satisfactoriamente-los-talleres-presenciales-del-programa-de-entrenamiento-en-epidemiologia-de-campo-nivel-intermedio-cohorte-2026/",
+          "date": "2026-12-21",
+          "excerpt": "Lima, 21 de diciembre de 2026. El Ministerio de Salud (Minsa), a través del Centro Nacional de Epidemiología, Prevención y Control de Enfermedades (CDC), realizó el cierre de los talleres presenciales del Programa de Ent",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "CDC Perú y CDC de Estados Unidos fortalecen el uso de modelos predictivos y alertas tempranas frente al dengue en el contexto de El Niño",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/cdc-peru-y-cdc-de-estados-unidos-fortalecen-el-uso-de-modelos-predictivos-y-alertas-tempranas-frente-al-dengue-en-el-contexto-de-el-nino/",
+          "date": "2026-12-11",
+          "excerpt": "Lima, 4 de diciembre de 2026 Con el objetivo de anticipar cambios en la transmisión del dengue y optimizar la respuesta sanitaria ante el fenómeno El Niño, el Centro Nacional de Epidemiología, Prevención y Control de Enf",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "CDC y Senamhi fortalecen la articulación interinstitucional para prevenir enfermedades asociadas a lluvias y altas temperaturas",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/cdc-y-senamhi-fortalecen-la-articulacion-interinstitucional-para-prevenir-enfermedades-asociadas-a-lluvias-y-altas-temperaturas/",
+          "date": "2026-12-02",
+          "excerpt": "Lima, 2 de diciembre de 2026 El Centro Nacional de Epidemiología, Prevención y Control de Enfermedades (CDC) del Ministerio de Salud (Minsa), sostuvo una reunión de trabajo con representantes del Servicio Nacional de Met",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "Perú destaca su experiencia en el monitoreo de las desigualdades en salud durante evento mundial de la OMS",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/peru-destaca-su-experiencia-en-el-monitoreo-de-las-desigualdades-en-salud-durante-evento-mundial-de-la-oms/",
+          "date": "2026-12-01",
+          "excerpt": "Lima, 1 de diciembre de 2026 El Perú participó en el lanzamiento del Atlas de monitoreo de la desigualdad en salud: un mapeo global de las capacidades, recursos, políticas y prácticas de los países, publicación de la Org",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "CDC implementa tablero interactivo para fortalecer la vigilancia epidemiológica de la enfermedad renal crónica terminal",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/cdc-implementa-tablero-interactivo-para-fortalecer-la-vigilancia-epidemiologica-de-la-enfermedad-renal-cronica-terminal/",
+          "date": "2026-11-24",
+          "excerpt": "Lima, 23 de noviembre de 2026 El Centro Nacional de Epidemiología, Prevención y Control de Enfermedades (CDC) del Ministerio de Salud, desarrolló e implementó el primer tablero interactivo de la sala de situación de la v",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "Fenómeno El Niño: CDC capacita a equipos nacionales para el despliegue operativo en regiones",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/fenomeno-el-nino-cdc-capacita-a-equipos-nacionales-para-el-despliegue-operativo-en-regiones/",
+          "date": "2026-10-20",
+          "excerpt": "Lima, 20 de octubre de 2026 El Centro Nacional de Epidemiología, Prevención y Control de Enfermedades (CDC), del Ministerio de Salud (Minsa), culminó con éxito el curso-taller de capacitación dirigido a los equipos de re",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "Día Mundial de Concienciación sobre la Muerte Gestacional y Neonatal",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/dia-mundial-de-concienciacion-sobre-la-muerte-gestacional-y-neonatal/",
+          "date": "2026-10-15",
+          "excerpt": "Lima, 15 de octubre de 2026 Cada 15 de octubre se conmemora el Día Internacional de Concienciación sobre la Muerte Gestacional, Perinatal y Neonatal. En el Perú, esta fecha se oficializó a nivel nacional mediante la Ley ",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "CDC capacita a regiones para integrar módulos de clima y ambiente en la vigilancia epidemiológica",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/cdc-capacita-a-regiones-para-integrar-modulos-de-clima-y-ambiente-en-la-vigilancia-epidemiologica/",
+          "date": "2026-10-13",
+          "excerpt": "Lima, 13 de octubre de 2026 El Ministerio de Salud (Minsa), a través del Centro Nacional de Epidemiología, Prevención y Control de Enfermedades (CDC) y en coordinación con la Unidad Ejecutora 004 del Instituto Nacional d",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "CDC conmemora el Día del Epidemiólogo Peruano y reconoce su aporte a la protección de la salud pública",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/cdc-conmemora-el-dia-del-epidemiologo-peruano-y-reconoce-su-aporte-a-la-proteccion-de-la-salud-publica/",
+          "date": "2026-09-22",
+          "excerpt": "Lima, 22 de setiembre de 2026 Cada 22 de setiembre, el Perú conmemora el Día del Epidemiólogo Peruano, fecha que reconoce la labor de los profesionales que, desde la vigilancia epidemiológica, la inteligencia sanitaria y",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "CDC Perú inicia implementación de piloto de vigilancia de epizootias en primates no humanos por fiebre amarilla en la región San Martín",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/cdc-peru-inicia-implementacion-de-piloto-de-vigilancia-de-epizootias-en-primates-no-humanos-por-fiebre-amarilla-en-la-region-san-martin/",
+          "date": "2025-04-11",
+          "excerpt": "Lima, 11 de abril de 2025. Perú ha sido históricamente uno de los países con mayor número de casos de Fiebre Amarilla (FA) en la región, siendo superado únicamente por Brasil entre los años 2010 y 2019. En lo que va del ",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "CDC Perú emite alerta epidemiológica por incremento de casos de dengue en el Perú",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/cdc-peru-emite-alerta-epidemiologica-por-incremento-de-casos-de-dengue-en-el-peru/",
+          "date": "2024-11-26",
+          "excerpt": "Lima, 26 de noviembre del 2024. El Centro Nacional de Epidemiologia, Prevención y Control de Enfermedades (CDC Perú) del Ministerio de Salud (Minsa), ha emitido la alerta epidemiológica ante el aumento de casos de dengue",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "CDC Perú emite alerta epidemiológica por riesgo de introducción de casos importados de sarampión, rubéola en el Perú",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/cdc-peru-emite-alerta-epidemiologica-por-riesgo-de-introduccion-de-casos-importados-de-sarampion-rubeola-en-el-peru/",
+          "date": "2024-10-17",
+          "excerpt": "Lima, 16 de octubre del 2024 El Centro Nacional de Epidemiología, Prevención y Control de Enfermedades (CDC Perú) del Ministerio de Salud (Minsa) ha emitido una alerta epidemiológica dirigida a todos los establecimientos",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "CDC Perú realizo el simulacro de continuidad operativa de la respuesta a brotes y otros EVISAP",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/cdc-peru-realizo-el-simulacro-de-continuidad-operativa-de-la-respuesta-a-brotes-y-otros-evisap/",
+          "date": "2024-08-22",
+          "excerpt": "Lima, 22 de agosto del 2024. El Centro Nacional de Epidemiología, Prevención y Control de Enfermedades (CDC Perú) a través de la Dirección de Respuesta a Brotes y otros Eventos de Importancia para la Salud Pública (EVISA",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "CDC Perú emite alerta epidemiológica por riesgo de introducción del clado Ib de Mpox en el Perú",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/cdc-peru-emite-alerta-epidemiologica-por-riesgo-de-introduccion-del-clado-ib-de-mpox-en-el-peru/",
+          "date": "2024-08-16",
+          "excerpt": "Lima, 16 de agosto de 2024. El Centro Nacional de Epidemiologia, Prevención y Control de Enfermedades (CDC Perú) del Ministerio de Salud (Minsa), emite alerta epidemiológica por riesgo de introducción del clado Ib de Mpo",
+          "tag": "CDC Perú / DGE"
+         },
+         {
+          "title": "CDC Perú emite alerta epidemiológica por riesgo de introducción e incremento de enfermedades y otros eventos de importancia en el marco del APEC 2024",
+          "url": "https://www.dge.gob.pe/portalnuevo/informacion-publica/prensa/cdc-peru-emite-alerta-epidemiologica-por-riesgo-de-introduccion-e-incremento-de-enfermedades-y-otros-eventos-de-importancia-en-el-marco-del-apec-2024/",
+          "date": "2024-02-26",
+          "excerpt": "Lima, 26 de febrero de 2024 El Centro Nacional de Epidemiologia, Prevención y Control de Enfermedades (CDC),emite alerta epidemiológica (AE) para alertar a todos los servicios de salud públicos y privados, para fortalece",
+          "tag": "CDC Perú / DGE"
+         }
+        ];
+        const ALERT_SNAPSHOT_CDC_OFICIAL = [
+            {
+                date: "2026-12-13",
+                tag: "Emergencia sanitaria",
+                title: "Emergencia Sanitaria Nacional por 90 días por riesgo de brotes y epidemias (DS N° 021-2026-SA)",
+                url: "https://busquedas.elperuano.pe/dispositivo/EX/2583230-2",
+                excerpt: "Vigente del 14 Dic 2026 al 13 Mar 2027. Medidas para dengue y otras arbovirosis, leptospirosis, cólera, IRA y sarampión en el contexto del Fenómeno El Niño."
+            },
+            {
+                date: "2026-11-24",
+                tag: "Alerta epidemiológica",
+                title: "Minsa emite alerta epidemiológica ante riesgos sanitarios durante la visita del papa León XIV al Perú",
+                url: "https://www.gob.pe/institucion/minsa/noticias/1472714-minsa-emite-alerta-epidemiologica-ante-riesgos-sanitarios-durante-la-visita-del-papa-leon-xiv-al-peru",
+                excerpt: "CDC Perú: 2,906 casos de sarampión confirmados al 4 de noviembre de 2026; refuerzo de la vigilancia y vacunación."
+            },
+            {
+                date: "2026-10-21",
+                tag: "Sarampión",
+                title: "Minsa intensifica vacunación y vigilancia ante transmisión de sarampión en el país",
+                url: "https://www.gob.pe/institucion/minsa/noticias/1460012-minsa-intensifica-vacunacion-y-vigilancia-ante-transmision-de-sarampion-en-el-pais",
+                excerpt: "Acciones inmediatas en 22 regiones; casos confirmados ascienden a 3,193 en el año."
+            },
+            {
+                date: "2026-08-22",
+                tag: "Sarampión",
+                title: "Ministerio de Salud emite alerta epidemiológica por incremento de casos de sarampión",
+                url: "https://www.gob.pe/institucion/minsa/noticias/1433490-ministerio-de-salud-emite-alerta-epidemiologica-por-incremento-de-casos-de-sarampion",
+                excerpt: "Refuerzo de la búsqueda activa de casos, vacunación y respuesta sanitaria inmediata en las zonas afectadas."
+            }
+        ];
+
+        let alertasLiveState = {
+            who: { items: ALERT_SNAPSHOT_WHO.slice(), live: false, updatedAt: 0, source: "Respaldo verificado" },
+            paho: { items: ALERT_SNAPSHOT_PAHO.slice(), live: false, updatedAt: 0, source: "Respaldo verificado" },
+            cdc: { items: ALERT_SNAPSHOT_CDC.slice(), live: false, updatedAt: 0, source: "Respaldo verificado" }
+        };
+        let alertasLoading = false;
+        let alertasLastAttempt = 0;
+        let alertasInitDone = false;
+        let alertasSheetUpdatedAt = 0;
+
+        function fetchConTiempo(url, options, ms) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), ms || 12000);
+            const opts = Object.assign({ signal: ctrl.signal, mode: "cors", cache: "no-store" }, options || {});
+            return fetch(url, opts).finally(() => clearTimeout(timer));
+        }
+
+        function traducirTituloOMS(raw) {
+            let t = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+            const reps = [
+                [/^Middle East respiratory syndrome coronavirus \(MERS-CoV\)/i, "Coronavirus del síndrome respiratorio de Oriente Medio (MERS-CoV)"],
+                [/^Middle East respiratory syndrome \(MERS\)/i, "Síndrome respiratorio de Oriente Medio (MERS)"],
+                [/^Nipah virus infection/i, "Infección por virus Nipah"],
+                [/^Mpox clade/i, "Mpox clado"],
+                [/^Yellow fever/i, "Fiebre amarilla"],
+                [/^Ebola disease caused by Bundibugyo virus/i, "Enfermedad por virus Ebola (Bundibugyo)"],
+                [/^Arboviral diseases \(chikungunya, dengue, Zika\)/i, "Enfermedades arbovirales (chikungunya, dengue, Zika)"],
+                [/^Influenza A\(H5N1\)/i, "Influenza aviar A(H5N1)"],
+                [/^Avian influenza A\(H5N1\)/i, "Influenza aviar A(H5N1)"],
+                [/^Avian influenza/i, "Influenza aviar"],
+                [/^Circulating vaccine-derived poliovirus type 1/i, "Poliovirus circulante derivado de vacuna tipo 1"],
+                [/^Circulating vaccine-derived poliovirus type 2/i, "Poliovirus circulante derivado de vacuna tipo 2"],
+                [/^Chikungunya virus disease/i, "Enfermedad por virus Chikungunya"],
+                [/^Measles/i, "Sarampión"],
+                [/^Diphtheria/i, "Difteria"],
+                [/^Cholera/i, "Cólera"],
+                [/^Poliomyelitis/i, "Poliomielitis"],
+                [/^Polio\b/i, "Poliomielitis"],
+                [/^Rabies/i, "Rabia"],
+                [/^Dengue/i, "Dengue"],
+                [/^Oropouche/i, "Oropouche"],
+                [/^Zika/i, "Zika"],
+                [/^Marburg/i, "Marburgo"],
+                [/^Lassa fever/i, "Fiebre de Lassa"],
+                [/^Meningococcal/i, "Enfermedad meningocócica"],
+                [/^Pertussis/i, "Tos ferina"],
+                [/^Hepatitis/i, "Hepatitis"],
+                [/^WHO’s Global Public Health Intelligence Activities/i, "Actividades de Inteligencia de Salud Pública Global de la OMS"],
+                [/\bWHO African Region\b/i, "Región de África de la OMS"],
+                [/\bDemocratic Republic of the Congo\b/i, "República Democrática del Congo"],
+                [/\bSyrian Arab Republic\b/i, "República Árabe Siria"],
+                [/\bUnited States of America\b/i, "Estados Unidos de América"],
+                [/\bGermany\b/i, "Alemania"],
+                [/\bSwitzerland\b/i, "Suiza"],
+                [/\bQatar\b/i, "Catar"]
+            ];
+            reps.forEach(par => { t = t.replace(par[0], par[1]); });
+            t = t.replace(/\s*-\s*/g, " - ").replace(/\s+/g, " ").trim();
+            return t;
+        }
+
+        function fechaAlertaCorta(dateStr) {
+            const s = String(dateStr || "").trim();
+            if (!s) return "";
+            let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (m) {
+                const d = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+                if (!isNaN(d.getTime())) return d.toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" }).replace(/\./g, "");
+            }
+            return s;
+        }
+
+        function formatHoraAlerta(ts) {
+            const d = new Date(ts);
+            if (!ts || isNaN(d.getTime())) return "--:--";
+            const now = new Date();
+            const hora = d.toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" });
+            if (d.toDateString() === now.toDateString()) return hora;
+            return d.toLocaleDateString("es-PE", { day: "2-digit", month: "2-digit" }) + " " + hora;
+        }
+
+        function tituloCortoAlerta(title, maxLen) {
+            let t = String(title == null ? "" : title).replace(/\s+/g, " ").trim();
+            t = t.replace(/\s*[-–]\s*\d{1,2}\s+de\s+[a-záéíóúñ]+\s+(del?\s+)?\d{4}\.?$/i, "");
+            t = t.replace(/\s*[-–]\s*(Pan American Health Organization|PAHO|OPS\/OMS).*$/i, "").trim();
+            const max = maxLen || 120;
+            return t.length > max ? t.slice(0, max - 1).trimEnd() + "…" : t;
+        }
+
+        function alertBadgeFuente(feed) {
+            if (feed && feed.live && feed.updatedAt) {
+                return '<span class="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[8px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider whitespace-nowrap">EN VIVO · ' + escapeHtml(formatHoraAlerta(feed.updatedAt)) + '</span>';
+            }
+            return '<span class="bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[8px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider whitespace-nowrap">RESPALDO VERIFICADO · ' + escapeHtml(ALERT_SNAPSHOT_FECHA) + '</span>';
+        }
+
+        function renderListaAlertasHTML(items, maxItems) {
+            if (!items || !items.length) {
+                return '<p class="text-[10px] text-slate-400 font-bold">Sin elementos disponibles.</p>';
+            }
+            return '<div class="space-y-2">' + items.slice(0, maxItems || 6).map(function(it) {
+                const url = /^https?:\/\//i.test(it.url || "") ? it.url : "#";
+                const fecha = it.date ? fechaAlertaCorta(it.date) : (it.dateLabel || "");
+                const meta = [fecha, it.tag || ""].filter(Boolean).join(" · ");
+                return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" class="block bg-slate-900/50 hover:bg-slate-800/70 border border-slate-800 rounded-2xl p-3 transition-colors group">' +
+                    '<div class="flex items-center justify-between gap-2 mb-1">' +
+                    '<span class="text-[8px] font-black uppercase tracking-widest text-slate-400">' + escapeHtml(meta) + '</span>' +
+                    '<i class="fa-solid fa-arrow-up-right-from-square text-[9px] text-slate-500 group-hover:text-emerald-400"></i>' +
+                    '</div>' +
+                    '<p class="text-[11px] font-extrabold text-slate-100 leading-snug">' + escapeHtml(tituloCortoAlerta(it.title || "", 170)) + '</p>' +
+                    (it.excerpt ? '<p class="text-[9px] text-slate-400 font-bold leading-relaxed mt-1">' + escapeHtml(it.excerpt) + '</p>' : '') +
+                    '</a>';
+            }).join("") + '</div>';
+        }
+
+        function getRegionalAlertStats() {
+            const base = Array.isArray(dbRawData) ? dbRawData : [];
+            const total = base.length;
+            const positivosArr = base.filter(function(d) { return d && d.estado === "POSITIVO"; });
+            const positivos = positivosArr.length;
+            const porLoc = {};
+            let positivosVentanilla = 0;
+            positivosArr.forEach(function(d) {
+                const l = String(d.localidad || "").trim().toUpperCase();
+                if (l === "VENTANILLA") positivosVentanilla++;
+                if (!l || l === "SIN DATO" || l === "N/A" || l === "---") return;
+                porLoc[l] = (porLoc[l] || 0) + 1;
+            });
+            let topSector = "VENTANILLA", maxPosSector = 0;
+            Object.keys(porLoc).forEach(function(l) {
+                if (porLoc[l] > maxPosSector) { maxPosSector = porLoc[l]; topSector = l; }
+            });
+            const anioMax = base.reduce(function(m, d) { return Math.max(m, parseInt(d.ano, 10) || 0); }, 0);
+            const filasAnio = base.filter(function(d) { return (parseInt(d.ano, 10) || 0) === anioMax; });
+            const posAnio = filasAnio.filter(function(d) { return d.estado === "POSITIVO"; }).length;
+            const esDengue = function(d) { return /dengue/i.test(String(d.diagnostic || "")); };
+            const dengueAnio = filasAnio.filter(esDengue).length;
+            const denguePosAnio = filasAnio.filter(function(d) { return esDengue(d) && d.estado === "POSITIVO"; }).length;
+            const semanaMax = filasAnio.reduce(function(m, d) { return Math.max(m, parseInt(d.sem, 10) || 0); }, 0);
+            const defunciones = base.filter(function(d) { return d && d.fallecido; }).length;
+            const identificados = Object.keys(porLoc).reduce(function(a, l) { return a + porLoc[l]; }, 0);
+            const totalSinDato = Math.max(0, positivos - identificados);
+            return {
+                total: total, positivos: positivos, positivosVentanilla: positivosVentanilla,
+                topSector: topSector, maxPosSector: maxPosSector, anioMax: anioMax,
+                filasAnio: filasAnio.length, posAnio: posAnio, dengueAnio: dengueAnio,
+                denguePosAnio: denguePosAnio, semanaMax: semanaMax, defunciones: defunciones,
+                totalSinDato: totalSinDato,
+                pctPos: total > 0 ? ((positivos / total) * 100).toFixed(1) : "0.0"
+            };
+        }
+
+        function alertasUltimaActualizacionTexto() {
+            const st = alertasLiveState;
+            const parte = function(nombre, feed) {
+                return nombre + ": " + (feed.live && feed.updatedAt ? "en vivo " + formatHoraAlerta(feed.updatedAt) : "respaldo " + ALERT_SNAPSHOT_FECHA);
+            };
+            return parte("OMS", st.who) + " · " + parte("OPS/OMS", st.paho) + " · " + parte("CDC Perú", st.cdc);
+        }
+
+        function cargarAlertasCache() {
+            try {
+                const raw = localStorage.getItem(ALERT_CACHE_KEY);
+                if (!raw) return;
+                const obj = JSON.parse(raw);
+                if (!obj || !obj.ts || Date.now() - obj.ts > 72 * 60 * 60 * 1000) return;
+                ["who", "paho", "cdc"].forEach(function(k) {
+                    const f = obj[k];
+                    if (f && Array.isArray(f.items) && f.items.length > 0) {
+                        alertasLiveState[k] = { items: f.items, live: true, updatedAt: f.updatedAt || obj.ts, source: f.source || "Fuente oficial" };
+                    }
+                });
+            } catch (e) {}
+        }
+
+        function guardarAlertasCache() {
+            try {
+                const payload = { ts: Date.now(), v: 2 };
+                ["who", "paho", "cdc"].forEach(function(k) {
+                    const f = alertasLiveState[k];
+                    if (f && f.live && Array.isArray(f.items) && f.items.length > 0) {
+                        payload[k] = { items: f.items.slice(0, 16), updatedAt: f.updatedAt, source: f.source };
+                    }
+                });
+                if (payload.who || payload.paho || payload.cdc) localStorage.setItem(ALERT_CACHE_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function parsePahoAlertsHtmlRegex(html) {
+            const out = [], seen = new Set();
+            const re = /<time[^>]*datetime="([^"]+)"[^>]*>([\s\S]*?)<\/time>([\s\S]{0,1800}?)<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
+            let m;
+            while ((m = re.exec(String(html || "")))) {
+                const title = m[5].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+                let url = m[4].replace(/&amp;/g, "&");
+                if (!/\/documentos\//.test(url) || !/alerta|actualizaci/i.test(title)) continue;
+                if (url.startsWith("/")) url = "https://www.paho.org" + url;
+                if (seen.has(url)) continue;
+                seen.add(url);
+                out.push({ title: title, date: m[1].slice(0, 10), dateLabel: m[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), url: url });
+            }
+            return out;
+        }
+
+        function parsePahoAlertsHtml(html) {
+            let items = [];
+            try {
+                if (typeof DOMParser !== "undefined") {
+                    const doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+                    const seen = new Set();
+                    doc.querySelectorAll(".views-field-title a").forEach(function(a) {
+                        const href = a.getAttribute("href") || "";
+                        const title = (a.textContent || "").replace(/\s+/g, " ").trim();
+                        if (!title || !/alerta|actualizaci/i.test(title)) return;
+                        let timeEl = null, p = a;
+                        for (let i = 0; i < 10 && p; i++) {
+                            p = p.parentElement;
+                            if (p && p.querySelectorAll) {
+                                const ts = p.querySelectorAll("time");
+                                if (ts.length === 1) { timeEl = ts[0]; break; }
+                            }
+                        }
+                        const date = timeEl ? String(timeEl.getAttribute("datetime") || "").slice(0, 10) : "";
+                        const dateLabel = timeEl ? (timeEl.textContent || "").replace(/\s+/g, " ").trim() : "";
+                        let url = href;
+                        if (url.startsWith("/")) url = "https://www.paho.org" + url;
+                        if (!/^https?:\/\//i.test(url) || seen.has(url)) return;
+                        seen.add(url);
+                        items.push({ title: title, date: date, dateLabel: dateLabel, url: url });
+                    });
+                }
+            } catch (e) { items = []; }
+            if (!items.length) items = parsePahoAlertsHtmlRegex(html);
+            return items;
+        }
+
+        async function cargarAlertasOMS() {
+            const api = "https://www.who.int/api/emergencies/diseaseoutbreaknews?$orderby=PublicationDateAndTime%20desc&$top=14&$select=Title,ItemDefaultUrl,FormattedDate,PublicationDateAndTime,UseOverrideTitle,OverrideTitle,TitleSuffix";
+            const res = await fetchConTiempo(api, {}, 12000);
+            if (!res.ok) throw new Error("OMS HTTP " + res.status);
+            const j = await res.json();
+            const items = (j.value || []).map(function(x) {
+                const rawT = (x.UseOverrideTitle && x.OverrideTitle) ? x.OverrideTitle : x.Title;
+                const slug = x.ItemDefaultUrl || "";
+                const url = /^https?:\/\//i.test(slug) ? slug : (ALERT_URLS.who + "/item" + (slug.startsWith("/") ? slug : "/" + slug));
+                return { title: traducirTituloOMS(rawT), date: String(x.PublicationDateAndTime || "").slice(0, 10), url: url };
+            }).filter(function(x) {
+                return x.date && !/Inteligencia de Salud Pública Global|Global Public Health Intelligence/i.test(x.title);
+            });
+            if (!items.length) throw new Error("OMS sin elementos");
+            alertasLiveState.who = { items: items.slice(0, 10), live: true, updatedAt: Date.now(), source: "OMS DON (API oficial)" };
+        }
+
+        async function cargarAlertasPAHO() {
+            const target = ALERT_URLS.paho;
+            let items = [];
+            // 1) Lectura de la página oficial de OPS/OMS mediante API de extracción con CORS
+            try {
+                const api = "https://api.microlink.io/?url=" + encodeURIComponent(target) + "&meta=false&data.html.selector=" + encodeURIComponent(".view-content") + "&data.html.type=html";
+                const res = await fetchConTiempo(api, {}, 12000);
+                if (res.ok) {
+                    const j = await res.json();
+                    if (j && j.status === "success" && j.data && j.data.html) items = parsePahoAlertsHtml(j.data.html);
+                }
+            } catch (e) {}
+            // 2) Proxies CORS de respaldo sobre la página oficial
+            if (!items.length) {
+                const proxies = [
+                    "https://api.allorigins.win/raw?url=" + encodeURIComponent(target),
+                    "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(target)
+                ];
+                for (let i = 0; i < proxies.length && !items.length; i++) {
+                    try {
+                        const res = await fetchConTiempo(proxies[i], {}, 8000);
+                        if (!res.ok) continue;
+                        const html = await res.text();
+                        if (/views-field-title|alerta-epidemiologica/i.test(html)) items = parsePahoAlertsHtml(html);
+                    } catch (e) {}
+                }
+            }
+            // 3) Google Noticias (site:paho.org) vía RSS a JSON
+            if (!items.length) {
+                try {
+                    const feed = "https://news.google.com/rss/search?q=" + encodeURIComponent('site:paho.org "alerta epidemiológica"') + "&hl=es-419&gl=PE&ceid=PE:es-419";
+                    const api = "https://api.rss2json.com/v1/api.json?count=15&rss_url=" + encodeURIComponent(feed);
+                    const res = await fetchConTiempo(api, {}, 10000);
+                    if (res.ok) {
+                        const j = await res.json();
+                        if (j && j.status === "ok" && Array.isArray(j.items)) {
+                            const seen = new Set();
+                            const parsed = [];
+                            j.items.forEach(function(it) {
+                                let t = String(it.title || "").replace(/\s+-\s+Pan American Health Organization.*$/i, "").replace(/\s+-\s+(PAHO|OPS\/OMS).*$/i, "").replace(/\s+/g, " ").trim();
+                                const d = new Date(it.pubDate);
+                                const date = isNaN(d.getTime()) ? "" : d.toISOString().slice(0, 10);
+                                if (!it.link || !date || seen.has(it.link)) return;
+                                if (!/^alerta|^actualizaci/i.test(t)) return;
+                                seen.add(it.link);
+                                parsed.push({ title: t, date: date, url: it.link });
+                            });
+                            if (parsed.length) items = parsed;
+                        }
+                    }
+                } catch (e) {}
+            }
+            if (!items.length) throw new Error("OPS/OMS sin respuesta en vivo");
+            alertasLiveState.paho = { items: items.slice(0, 15), live: true, updatedAt: Date.now(), source: "OPS/OMS Alertas Epidemiológicas" };
+        }
+
+        async function cargarAlertasCDC() {
+            const base = "https://www.dge.gob.pe/portalnuevo/wp-json/wp/v2/posts";
+            const campos = "_fields=title,link,date,excerpt";
+            const urls = [
+                base + "?search=alerta&per_page=8&orderby=date&order=desc&" + campos,
+                base + "?per_page=8&orderby=date&order=desc&" + campos
+            ];
+            const respuestas = await Promise.all(urls.map(function(u) {
+                return fetchConTiempo(u, {}, 12000).then(function(r) { return r.ok ? r.json() : []; }).catch(function() { return []; });
+            }));
+            const strip = function(html) {
+                try {
+                    const d = document.createElement("div");
+                    d.innerHTML = String(html || "");
+                    return (d.textContent || "").replace(/\s+/g, " ").trim();
+                } catch (e) { return String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(); }
+            };
+            const map = new Map();
+            respuestas.forEach(function(arr) {
+                if (!Array.isArray(arr)) return;
+                arr.forEach(function(x) {
+                    if (!x || !x.link || map.has(x.link)) return;
+                    const title = strip(x.title && x.title.rendered);
+                    if (!title) return;
+                    map.set(x.link, {
+                        title: title,
+                        url: x.link,
+                        date: String(x.date || "").slice(0, 10),
+                        excerpt: strip(x.excerpt && x.excerpt.rendered).slice(0, 200),
+                        tag: "CDC Perú / DGE"
+                    });
+                });
+            });
+            const items = Array.from(map.values()).sort(function(a, b) { return String(b.date).localeCompare(String(a.date)); });
+            if (!items.length) throw new Error("CDC Perú sin respuesta en vivo");
+            alertasLiveState.cdc = { items: items.slice(0, 12), live: true, updatedAt: Date.now(), source: "CDC Perú / DGE (comunicaciones oficiales)" };
+        }
+
+        function cargarAlertasEnVivo(force) {
+            if (alertasLoading) return Promise.resolve();
+            if (document.visibilityState && document.visibilityState !== "visible") return Promise.resolve();
+            if (!force && alertasLastAttempt && (Date.now() - alertasLastAttempt) < ALERT_REFRESH_MIN_MS) return Promise.resolve();
+            alertasLoading = true;
+            alertasLastAttempt = Date.now();
+            try { renderAlertasGlobales(); } catch (e) {}
+            const st = alertasLiveState;
+            const pahoFresco = st.paho.live && st.paho.updatedAt && (Date.now() - st.paho.updatedAt) < ALERT_PAHO_TTL_MS;
+            const tareas = [
+                cargarAlertasOMS().then(function() { return true; }).catch(function(e) { try { addLog("Alerta OMS: " + e.message, true); } catch (_) {} return false; }),
+                cargarAlertasCDC().then(function() { return true; }).catch(function(e) { try { addLog("Alerta CDC Perú: " + e.message, true); } catch (_) {} return false; })
+            ];
+            if (force || !pahoFresco) {
+                tareas.push(cargarAlertasPAHO().then(function() { return true; }).catch(function(e) { try { addLog("Alerta OPS/OMS: " + e.message, true); } catch (_) {} return false; }));
+            }
+            return Promise.all(tareas).then(function(results) {
+                alertasLoading = false;
+                guardarAlertasCache();
+                try { renderAlertasGlobales(); } catch (e) {}
+                return results;
+            }).catch(function() {
+                alertasLoading = false;
+                try { renderAlertasGlobales(); } catch (e) {}
+                return [];
+            });
+        }
+
+        function refrescarAlertasManual() {
+            if (alertasLoading) {
+                try { showToast("Actualizando alertas desde fuentes oficiales...", "info"); } catch (e) {}
+                return;
+            }
+            alertasLastAttempt = 0;
+            cargarAlertasEnVivo(true).then(function(results) {
+                const alguna = Array.isArray(results) && results.some(function(r) { return r === true; });
+                try {
+                    showToast(
+                        alguna ? "Alertas actualizadas desde fuentes oficiales." : "Sin conexión con las fuentes; se mantiene el último respaldo verificado.",
+                        alguna ? "success" : "warning"
+                    );
+                } catch (e) {}
+            }).catch(function() {
+                try { showToast("No se pudo conectar; se mantiene el último respaldo verificado.", "warning"); } catch (e) {}
+            });
+        }
+
+        function renderAlertTab(tabName) {
+            const content = document.getElementById("alertTabContent");
+            if (!content) return;
+            const st = alertasLiveState;
+            if (tabName === "oms") {
+                const who = st.who, paho = st.paho;
+                content.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                            <span class="text-xs font-black uppercase tracking-widest text-slate-200 flex items-center gap-2">
+                                🌎 OMS / OPS · ALERTAS Y ACTUALIZACIONES EPIDEMIOLÓGICAS
+                            </span>
+                            ${alertBadgeFuente(who.live && who.updatedAt && paho.live && paho.updatedAt ? (who.updatedAt < paho.updatedAt ? who : paho) : (who.live ? who : paho))}
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-slate-900/30 border border-slate-800 rounded-2xl p-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                    <span class="text-[10px] font-black uppercase tracking-widest text-emerald-400">🌍 OMS · Brotes y emergencias (DON)</span>
+                                    ${alertBadgeFuente(who)}
+                                </div>
+                                ${renderListaAlertasHTML(who.items, 6)}
+                                <a href="${ALERT_URLS.who}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-3 text-[9px] font-black uppercase tracking-wider text-emerald-400 hover:text-emerald-300">Ver fuente oficial OMS <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                            </div>
+                            <div class="bg-slate-900/30 border border-slate-800 rounded-2xl p-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                    <span class="text-[10px] font-black uppercase tracking-widest text-rose-400">🌎 OPS/OMS · Región de las Américas</span>
+                                    ${alertBadgeFuente(paho)}
+                                </div>
+                                ${renderListaAlertasHTML(paho.items, 6)}
+                                <a href="${ALERT_URLS.paho}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-3 text-[9px] font-black uppercase tracking-wider text-rose-400 hover:text-rose-300">Ver fuente oficial OPS/OMS <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                            </div>
+                        </div>
+                        <p class="text-[9px] text-slate-400 font-bold leading-relaxed">Actualización automática cada 5 minutos (OMS y CDC Perú); OPS/OMS se actualiza cada 3 horas o al pulsar ACTUALIZAR ALERTAS. Si una fuente restringe la lectura directa desde el navegador, se conserva el último respaldo verificado (${ALERT_SNAPSHOT_FECHA}) con enlace directo al documento oficial.</p>
+                    </div>
+                `;
+            } else if (tabName === "cdc") {
+                const cdc = st.cdc;
+                const norma = ALERT_SNAPSHOT_CDC_OFICIAL[0];
+                const fijas = ALERT_SNAPSHOT_CDC_OFICIAL.slice(1);
+                content.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                            <span class="text-xs font-black uppercase tracking-widest text-slate-200 flex items-center gap-2">
+                                🇵🇪 CDC PERÚ / MINSA · ALERTAS Y VIGILANCIA NACIONAL
+                            </span>
+                            ${alertBadgeFuente(cdc)}
+                        </div>
+                        <div class="bg-gradient-to-r from-red-950/80 to-rose-950/50 border border-rose-700/40 rounded-2xl p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-[9px] font-black uppercase tracking-widest text-rose-300">🚨 Emergencia sanitaria nacional · DS N° 021-2026-SA</span>
+                                <span class="bg-rose-500/15 border border-rose-500/30 text-rose-200 text-[8px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider">Vigente 14 Dic 2026 – 13 Mar 2027</span>
+                            </div>
+                            <p class="text-xs font-extrabold text-white mt-2 leading-relaxed">Emergencia sanitaria por 90 días por riesgo de brotes y epidemias: dengue y otras arbovirosis, leptospirosis, cólera, IRA y sarampión en el contexto del Fenómeno El Niño.</p>
+                            <p class="text-[10px] text-rose-100/80 font-bold mt-1.5 leading-relaxed">Cifras de referencia (dic-2026): 3,193 casos confirmados de sarampión y 132,850 casos acumulados de dengue. Norma publicada el 13 Dic 2026 en El Peruano.</p>
+                            <a href="${norma.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-2.5 text-[9px] font-black uppercase tracking-wider text-rose-300 hover:text-rose-200">Ver Decreto Supremo oficial (El Peruano) <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-slate-900/30 border border-slate-800 rounded-2xl p-4">
+                                <span class="text-[10px] font-black uppercase tracking-widest text-rose-400 block mb-3">📌 Alertas y disposiciones oficiales</span>
+                                ${renderListaAlertasHTML(fijas, 4)}
+                                <a href="${ALERT_URLS.minsa}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-3 text-[9px] font-black uppercase tracking-wider text-rose-400 hover:text-rose-300">Noticias oficiales MINSA <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                            </div>
+                            <div class="bg-slate-900/30 border border-slate-800 rounded-2xl p-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                    <span class="text-[10px] font-black uppercase tracking-widest text-emerald-400">📡 Últimas comunicaciones CDC Perú / DGE</span>
+                                    ${alertBadgeFuente(cdc)}
+                                </div>
+                                ${renderListaAlertasHTML(cdc.items, 6)}
+                                <a href="${ALERT_URLS.cdc}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-3 text-[9px] font-black uppercase tracking-wider text-emerald-400 hover:text-emerald-300">Portal oficial DGE / CDC Perú <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-bold">
+                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-amber-500 border border-slate-850">
+                                <span class="text-amber-400 uppercase tracking-widest font-black text-[10px] block mb-2">🩺 ¿QUÉ HACER?</span>
+                                <p class="text-slate-300 font-bold leading-relaxed">Sarampión: aislamiento inmediato y mascarilla ante fiebre con erupción; notificación en menos de 24 h y toma de muestra en las primeras 72 h. Dengue: triaje diferenciado, búsqueda activa de febriles y manejo según signos de alarma. Leptospirosis: vigilancia en zonas inundables. IRA/COVID-19: reporte inmediato.</p>
+                            </div>
+                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-emerald-500 border border-slate-850">
+                                <span class="text-emerald-400 uppercase tracking-widest font-black text-[10px] block mb-2">🔬 ¿CÓMO ACTÚA LAB?</span>
+                                <p class="text-slate-300 font-bold leading-relaxed">Dengue: NS1 / IgM-IgG (ELISA) o RT-PCR según tiempo de evolución. Sarampión: RT-PCR en hisopado faríngeo/orofaríngeo y orina, envío al INS. Leptospirosis: serología/MAT según norma. Mantener cadena de frío (2-8 °C) y registro oportuno en la hoja INDIVIDUAL.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const r = getRegionalAlertStats();
+                const topTxt = r.maxPosSector > 0
+                    ? "Mayor carga de positivos registrada: " + r.topSector + " con " + r.maxPosSector.toLocaleString("es-PE") + " casos" + (r.positivosVentanilla > 0 && r.topSector !== "VENTANILLA" ? " (Ventanilla: " + r.positivosVentanilla.toLocaleString("es-PE") + " positivos)" : "") + "."
+                    : "No hay localidad identificada en los registros; el hospital prioriza el ámbito de Ventanilla.";
+                const sinDatoTxt = r.totalSinDato > 0 ? " Registros positivos sin localidad: " + r.totalSinDato.toLocaleString("es-PE") + "." : "";
+                content.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                            <span class="text-xs font-black uppercase tracking-widest text-slate-200 flex items-center gap-2">
+                                🏥 VIGILANCIA DE BROTES ACTIVOS · HOSPITAL DE VENTANILLA / CALLAO
+                            </span>
+                            <span class="bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[8px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider whitespace-nowrap">HOJA INDIVIDUAL EN VIVO${alertasSheetUpdatedAt ? " · " + formatHoraAlerta(alertasSheetUpdatedAt) : ""}</span>
+                        </div>
+                        ${r.total === 0 ? '<p class="text-[10px] text-slate-400 font-bold">Esperando la carga de datos de la hoja INDIVIDUAL...</p>' : `
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+                            <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-3"><p class="text-[8px] font-black uppercase tracking-widest text-slate-400">Registros</p><p class="text-lg font-extrabold text-white mt-1 leading-none">${r.total.toLocaleString("es-PE")}</p></div>
+                            <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-3"><p class="text-[8px] font-black uppercase tracking-widest text-slate-400">Positivos</p><p class="text-lg font-extrabold text-emerald-400 mt-1 leading-none">${r.positivos.toLocaleString("es-PE")}</p></div>
+                            <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-3"><p class="text-[8px] font-black uppercase tracking-widest text-slate-400">Año ${r.anioMax}</p><p class="text-lg font-extrabold text-sky-400 mt-1 leading-none">${r.filasAnio.toLocaleString("es-PE")}</p></div>
+                            <div class="bg-slate-900/50 border border-slate-800 rounded-2xl p-3"><p class="text-[8px] font-black uppercase tracking-widest text-slate-400">Defunciones</p><p class="text-lg font-extrabold text-rose-400 mt-1 leading-none">${r.defunciones.toLocaleString("es-PE")}</p></div>
+                        </div>
+                        <p class="text-[10px] text-slate-300 font-bold leading-relaxed">La hoja <strong>INDIVIDUAL</strong> registra ${r.total.toLocaleString("es-PE")} notificaciones (${r.positivos.toLocaleString("es-PE")} positivos; ${r.pctPos}%). En ${r.anioMax}: ${r.filasAnio.toLocaleString("es-PE")} notificados, ${r.posAnio.toLocaleString("es-PE")} positivos, ${r.dengueAnio.toLocaleString("es-PE")} casos de dengue (${r.denguePosAnio.toLocaleString("es-PE")} positivos) y última semana con datos S.E. ${r.semanaMax}.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-bold">
+                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-indigo-500 border border-slate-850">
+                                <span class="text-indigo-400 uppercase tracking-widest font-black text-[10px] block mb-2">📍 ¿DÓNDE AFECTA?</span>
+                                <p class="text-slate-300 font-bold leading-relaxed">${escapeHtml(topTxt + sinDatoTxt)}</p>
+                            </div>
+                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-rose-500 border border-slate-850">
+                                <span class="text-rose-400 uppercase tracking-widest font-black text-[10px] block mb-2">🩺 ¿QUÉ HACER?</span>
+                                <p class="text-slate-300 font-bold leading-relaxed">Campaña de recojo de inservibles, control focal y nebulización en zonas con brotes; búsqueda activa de febriles, aislamiento de sospechosos de sarampión y notificación oportuna en la hoja INDIVIDUAL.</p>
+                            </div>
+                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-teal-500 border border-slate-850">
+                                <span class="text-teal-400 uppercase tracking-widest font-black text-[10px] block mb-2">🔬 ¿CÓMO ACTÚA LAB?</span>
+                                <p class="text-slate-300 font-bold leading-relaxed">Priorizar NS1/IgM-IgG y RT-PCR para dengue según tiempo de evolución; en sarampión, hisopado y orina para RT-PCR con envío al INS; mantener cadena de frío y registro oportuno.</p>
+                            </div>
+                        </div>
+                        <a href="${ALERT_URLS.hoja}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[9px] font-black uppercase tracking-wider text-amber-400 hover:text-amber-300">Ver hoja INDIVIDUAL (Google Sheets) <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                        `}
+                    </div>
+                `;
+            }
+        }
+
+        function renderAlertasGlobales() {
+            try {
+                if (!alertasInitDone) return;
+                const st = alertasLiveState;
+                const whoTop = st.who.items && st.who.items[0];
+                const pahoTop = st.paho.items && st.paho.items[0];
+                const cdcTop = st.cdc.items && st.cdc.items[0];
+                const reg = getRegionalAlertStats();
+                const ticker = document.getElementById("liveAlertTicker");
+                if (ticker) {
+                    const partes = [];
+                    if (whoTop) partes.push("🌍 <strong>OMS GLOBAL:</strong> " + escapeHtml(tituloCortoAlerta(whoTop.title, 125)) + (whoTop.date ? " (" + escapeHtml(fechaAlertaCorta(whoTop.date)) + ")." : "."));
+                    if (pahoTop) partes.push("🌎 <strong>OPS/OMS AMÉRICAS:</strong> " + escapeHtml(tituloCortoAlerta(pahoTop.title, 125)) + (pahoTop.date ? " (" + escapeHtml(fechaAlertaCorta(pahoTop.date)) + ")." : "."));
+                    if (cdcTop) partes.push("🇵🇪 <strong>CDC PERÚ:</strong> " + escapeHtml(tituloCortoAlerta(cdcTop.title, 125)) + (cdcTop.date ? " (" + escapeHtml(fechaAlertaCorta(cdcTop.date)) + ")." : "."));
+                    partes.push("🏥 <strong>VENTANILLA (HOJA INDIVIDUAL):</strong> " + reg.total.toLocaleString("es-PE") + " registros · " + reg.positivos.toLocaleString("es-PE") + " positivos · " + (reg.anioMax || "—") + ": " + reg.filasAnio.toLocaleString("es-PE") + " notificados, " + reg.dengueAnio.toLocaleString("es-PE") + " dengue (" + reg.denguePosAnio.toLocaleString("es-PE") + " positivos) · defunciones: " + reg.defunciones.toLocaleString("es-PE") + ".");
+                    partes.push("🔄 <strong>ACTUALIZADO:</strong> " + escapeHtml(alertasUltimaActualizacionTexto()) + ".");
+                    ticker.innerHTML = partes.map(function(p) { return "<span>" + p + "</span>"; }).join("");
+                }
+                const badge = document.getElementById("alertSyncBadge");
+                if (badge) {
+                    if (alertasLoading) {
+                        badge.className = "bg-amber-500/10 text-amber-300 border border-amber-400/30 text-[9px] px-3.5 py-1.5 rounded-full font-black uppercase tracking-widest flex items-center gap-1.5 shadow-inner";
+                        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping"></span> ACTUALIZANDO ALERTAS...';
+                    } else if (st.who.live || st.paho.live || st.cdc.live) {
+                        badge.className = "bg-[#003823] text-emerald-400 border border-emerald-500/20 text-[9px] px-3.5 py-1.5 rounded-full font-black uppercase tracking-widest flex items-center gap-1.5 shadow-inner";
+                        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> EN VIVO · ' + escapeHtml(formatHoraAlerta(Math.max(st.who.updatedAt || 0, st.paho.updatedAt || 0, st.cdc.updatedAt || 0)));
+                    } else {
+                        badge.className = "bg-amber-500/10 text-amber-300 border border-amber-400/30 text-[9px] px-3.5 py-1.5 rounded-full font-black uppercase tracking-widest flex items-center gap-1.5 shadow-inner";
+                        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> RESPALDO VERIFICADO · ' + escapeHtml(ALERT_SNAPSHOT_FECHA);
+                    }
+                }
+                const lastUpd = document.getElementById("alertLastUpdate");
+                if (lastUpd) {
+                    lastUpd.textContent = "Actualización de fuentes: " + alertasUltimaActualizacionTexto() + (alertasSheetUpdatedAt ? " · Hoja INDIVIDUAL: " + formatHoraAlerta(alertasSheetUpdatedAt) : "") + ". Se reintenta automáticamente cada 5 minutos.";
+                }
+                const footer = document.getElementById("alertSourcesFooter");
+                if (footer) {
+                    footer.innerHTML = 'Fuentes oficiales: <a href="' + ALERT_URLS.who + '" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-200">OMS</a> · <a href="' + ALERT_URLS.paho + '" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-200">OPS/OMS</a> · <a href="' + ALERT_URLS.cdc + '" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-200">CDC Perú / DGE</a> · <a href="' + ALERT_URLS.minsa + '" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-200">MINSA</a> · <a href="' + ALERT_URLS.peruano + '" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-200">El Peruano</a>';
+                }
+                const modal = document.getElementById("alertsModal");
+                if (modal && modal.classList && !modal.classList.contains("hidden") && modal.classList.contains("flex")) {
+                    renderAlertTab(activeAlertTab || "oms");
+                }
+            } catch (e) {}
+        }
+
+        function iniciarAlertasEnVivo() {
+            if (alertasInitDone) return;
+            alertasInitDone = true;
+            cargarAlertasCache();
+            renderAlertasGlobales();
+            cargarAlertasEnVivo(false);
+        }
+
+
+
         function openAlertsModal() {
             const modal = document.getElementById("alertsModal");
             if (modal) {
                 modal.classList.remove("hidden");
                 modal.classList.add("flex");
-                switchAlertTab('oms'); 
+                switchAlertTab('oms');
+                cargarAlertasEnVivo(false);
             }
         }
 
@@ -5993,11 +6872,10 @@
 
         function switchAlertTab(tabName) {
             activeAlertTab = tabName;
-            
+
             const tabOms = document.getElementById("tabOms");
             const tabCdc = document.getElementById("tabCdc");
             const tabReg = document.getElementById("tabReg");
-            const content = document.getElementById("alertTabContent");
 
             [tabOms, tabCdc, tabReg].forEach(t => {
                 if (t) {
@@ -6010,115 +6888,7 @@
                 activeBtn.className = "py-2.5 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border border-[#f59e0b]/40 text-[#f59e0b] bg-[#f59e0b]/10";
             }
 
-            if (tabName === 'oms') {
-                content.innerHTML = `
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
-                            <span class="text-xs font-black uppercase tracking-widest text-slate-200 flex items-center gap-2">
-                                🌎 GRIPE AVIAR (H5N1) - VIGILANCIA MUNDIAL
-                            </span>
-                            <span class="bg-red-500/10 border border-red-500/30 text-rose-400 text-[9px] font-black px-3.5 py-1.5 rounded-full uppercase tracking-widest">
-                                ALTA PRIORIDAD
-                            </span>
-                        </div>
-                        <p class="text-xs text-slate-300 leading-relaxed font-bold">
-                            Monitoreo internacional intensivo por repunte en mamíferos terrestres e infecciones esporádicas en humanos. La OPS recomienda reforzar la bioseguridad en áreas costeras del continente americano.
-                        </p>
-                        
-                        <div class="bg-slate-900/50 border border-slate-800 p-4 rounded-2xl flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="bg-teal-500/10 text-emerald-400 p-2.5 rounded-xl border border-teal-500/20">
-                                    <i class="fa-solid fa-shield text-base"></i>
-                                </div>
-                                <div class="font-bold">
-                                    <span class="text-[9px] text-slate-500 uppercase tracking-widest block font-black">FUENTE OFICIAL: OMS / OPS GLOBAL</span>
-                                    <span class="text-xs text-slate-200 block uppercase font-extrabold">REF: BOLETÍN EPIDEMIOLÓGICO DE EMERGENCIA DE LA OMS (OMS-2026-H5N1)</span>
-                                </div>
-                            </div>
-                            <span class="border border-slate-700 text-slate-400 text-[8px] font-black px-3 py-1.5 rounded-lg uppercase tracking-wider">
-                                ACTIVADA: 24 DE MAYO DE 2026
-                            </span>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-bold mt-2">
-                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-emerald-500 border border-slate-850">
-                                <span class="text-emerald-400 uppercase tracking-widest font-black text-[10px] block mb-2">📍 ¿DÓNDE AFECTA?</span>
-                                <p class="text-slate-300 font-bold leading-relaxed">Rutas de migración de aves silvestres, humedales costeros de la cuenca del Pacífico y granjas de producción avícola comerciales o de traspatio a nivel continental.</p>
-                            </div>
-                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-rose-500 border border-slate-850">
-                                <span class="text-rose-400 uppercase tracking-widest font-black text-[10px] block mb-2">🩺 ¿QUÉ HACER?</span>
-                                <p class="text-slate-300 font-bold leading-relaxed">Evitar manipulación de aves silvestres muertas o enfermas, uso obligatorio de EPP respiratorio y visual (N95, lentes) en personal expuesto a sospechas, y reporte inmediato.</p>
-                            </div>
-                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-teal-500 border border-slate-850">
-                                <span class="text-teal-400 uppercase tracking-widest font-black text-[10px] block mb-2">🔬 ¿CÓMO ACTÚA LAB?</span>
-                                <p class="text-slate-300 font-bold leading-relaxed">Toma de hisopado nasofaríngeo y orofaríngeo combinado en Medio de Transporte Viral (MTV). Mantener cadena de frío (2-8°C) y enviar de inmediato al INS para biología molecular.</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else if (tabName === 'cdc') {
-                content.innerHTML = `
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
-                            <span class="text-xs font-black uppercase tracking-widest text-slate-200 flex items-center gap-2">
-                                🇵🇪 ALERTA EPIDEMIOLÓGICA CDC PERÚ (AE-CDC-003-2026)
-                            </span>
-                            <span class="bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[9px] font-black px-3.5 py-1.5 rounded-full uppercase tracking-widest animate-pulse">
-                                RIESGO CRÍTICO
-                            </span>
-                        </div>
-                        <p class="text-xs text-slate-300 leading-relaxed font-bold">
-                            Alerta nacional por incremento de casos de Dengue con signos de alarma y Sarampión importado en distritos costeros. Se exige activar la vigilancia activa febril y el triaje diferenciado en todos los establecimientos de salud de la DIRESA Callao.
-                        </p>
-
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-bold mt-2">
-                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-purple-500 border border-slate-850">
-                                <span class="text-purple-400 uppercase tracking-widest font-black text-[10px] block mb-2">📍 ¿DÓNDE AFECTA?</span>
-                                <p class="text-slate-300 font-bold leading-relaxed">Sectores críticos de Ventanilla como Pachacútec, Costa Azul y Mi Perú, identificados con alta densidad del vector Aedes aegypti.</p>
-                            </div>
-                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-amber-500 border border-slate-850">
-                                <span class="text-amber-400 uppercase tracking-widest font-black text-[10px] block mb-2">🩺 ¿QUÉ HACER?</span>
-                                <p class="text-slate-300 font-bold leading-relaxed">Búsqueda activa de febriles en salas de espera, aislamiento de casos sospechosos de sarampión, control vectorial focal y nebulización espacial en zonas con brotes activos.</p>
-                            </div>
-                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-emerald-500 border border-slate-850">
-                                <span class="text-emerald-400 uppercase tracking-widest font-black text-[10px] block mb-2">🔬 ¿CÓMO ACTÚA LAB?</span>
-                                <p class="text-slate-300 font-bold leading-relaxed">Muestras de suero para ELISA NS1, IgM/IgG Dengue. En sospechas de sarampión, hisopado faríngeo y muestra de orina en las primeras 72 horas para RT-PCR.</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            } else {
-                content.innerHTML = `
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
-                            <span class="text-xs font-black uppercase tracking-widest text-slate-200 flex items-center gap-2">
-                                🚨 VIGILANCIA DE BROTES ACTIVOS - REGIÓN CALLAO
-                            </span>
-                            <span class="bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[9px] font-black px-3.5 py-1.5 rounded-full uppercase tracking-widest">
-                                BROTE DETECTADO
-                            </span>
-                        </div>
-                        <p class="text-xs text-slate-300 leading-relaxed font-bold">
-                            Evaluación matemática en tiempo real del censo de febriles en Ventanilla. Se detecta un incremento inusual del 18% en reportes de Dengue en el sector de PACHACÚTEC.
-                        </p>
-
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-bold mt-2">
-                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-indigo-500 border border-slate-850">
-                                <span class="text-indigo-400 uppercase tracking-widest font-black text-[10px] block mb-2">📍 ¿DÓNDE AFECTA?</span>
-                                <p class="text-slate-300 font-bold leading-relaxed">Pachacútec es el foco crítico territorial con ${alertDataStats.maxPosSector || 14} casos positivos activos registrados en la base de datos.</p>
-                            </div>
-                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-rose-500 border border-slate-850">
-                                <span class="text-rose-400 uppercase tracking-widest font-black text-[10px] block mb-2">🩺 ¿QUÉ HACER?</span>
-                                <p class="text-slate-300 font-bold leading-relaxed">Campaña de recojo de inservibles, abatización masiva de depósitos de agua familiares, charlas educativas y distribución de repelentes en colegios.</p>
-                            </div>
-                            <div class="bg-slate-900/40 p-4 rounded-2xl border-l-4 border-teal-500 border border-slate-850">
-                                <span class="text-teal-400 uppercase tracking-widest font-black text-[10px] block mb-2">🔬 ¿CÓMO ACTÚA LAB?</span>
-                                <p class="text-slate-300 font-bold leading-relaxed">Priorizar procesamiento de pruebas rápidas NS1 de febriles procedentes del sector Pachacútec en el laboratorio del Hospital.</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
+            renderAlertTab(tabName);
         }
 
         function toggleDebugConsole() {
@@ -6308,6 +7078,7 @@
         window.onload = function() {
             addLog("Módulo epidemiológico iniciado.");
             checkLockoutState();
+            iniciarAlertasEnVivo();
             setTimeout(checkBackupReminder, 2500);
             
             try {
@@ -6334,10 +7105,16 @@
             conectarYDescargar();
 
             // Refresco automatico: cada 5 minutos y al volver a la pestaña si pasaron mas de 2 minutos
-            setInterval(() => { refrescarDatosEnSegundoPlano(); }, 5 * 60 * 1000);
+            setInterval(() => {
+                refrescarDatosEnSegundoPlano();
+                cargarAlertasEnVivo(false);
+            }, 5 * 60 * 1000);
             document.addEventListener("visibilitychange", () => {
-                if (document.visibilityState === "visible" && Date.now() - ultimaSincronizacionMs > 2 * 60 * 1000) {
-                    refrescarDatosEnSegundoPlano();
+                if (document.visibilityState === "visible") {
+                    cargarAlertasEnVivo(false);
+                    if (Date.now() - ultimaSincronizacionMs > 2 * 60 * 1000) {
+                        refrescarDatosEnSegundoPlano();
+                    }
                 }
             });
         };
