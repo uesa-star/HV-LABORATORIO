@@ -451,16 +451,17 @@
                         </span>
                         <p class="text-[10px] text-slate-400 font-bold mt-1">Mismos tipos de examen del resumen superior, desglosados por semana epidemiológica (S.E.) · Total por semana y sumatoria general</p>
                     </div>
-                    <div class="flex gap-2 shrink-0">
+                    <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+                        <span id="weeklyScrollHint" class="hidden text-[9px] font-black uppercase tracking-wider text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg whitespace-nowrap">← Desliza para ver más semanas →</span>
                         <button id="btnWeeklyLimit5" onclick="setSummaryLimit(5)" class="py-1.5 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-sm border border-emerald-500/20 bg-[#0c5c4c] text-white">Top 5</button>
                         <button id="btnWeeklyLimit10" onclick="setSummaryLimit(10)" class="py-1.5 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-sm border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">Top 10</button>
                         <button id="btnWeeklyLimitAll" onclick="setSummaryLimit('ALL')" class="py-1.5 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-sm border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">Mostrar Todos</button>
                     </div>
                 </div>
-                <div class="overflow-auto custom-scrollbar max-h-[70vh]">
-                    <table class="w-full text-xs text-left text-slate-600 font-bold min-w-[2400px]">
+                <div id="weeklySummaryScroll" class="overflow-auto custom-scrollbar max-h-[70vh]">
+                    <table class="w-full text-xs text-left text-slate-600 font-bold min-w-[1310px]">
                         <thead id="weeklySummaryTableHead" class="text-[10px] text-slate-500 uppercase bg-slate-50 border-b border-slate-200 sticky top-0 z-10"></thead>
-                        <tbody id="weeklySummaryTableBody" class="divide-y divide-slate-100 font-bold text-sm">
+                        <tbody id="weeklySummaryTableBody" class="divide-y divide-slate-100 font-bold text-[11px]">
                             <tr>
                                 <td colspan="54" class="p-4 text-center text-slate-400 italic">Cargando base epidemiológica...</td>
                             </tr>
@@ -468,7 +469,7 @@
                     </table>
                 </div>
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-3 gap-2">
-                    <p class="text-[10px] text-slate-400 font-bold">La semana se toma directamente de la columna S.E. (semana epidemiológica) de cada registro. <span id="weeklySummaryDetalle" class="text-slate-500 font-black"></span></p>
+                    <p class="text-[10px] text-slate-400 font-bold">La semana se toma directamente de la columna S.E. (semana epidemiológica) de cada registro. En pantallas pequeñas desliza la tabla horizontalmente para ver las S.E. 1 - 52 (Tipo de Examen y Total quedan fijos). <span id="weeklySummaryDetalle" class="text-slate-500 font-black"></span></p>
                     <span id="weeklySummaryBadge" class="text-[10px] font-black text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full uppercase whitespace-nowrap">TOTAL 52 SEMANAS: 0 CASOS</span>
                 </div>
             </div>
@@ -5240,6 +5241,15 @@
             tbody.innerHTML = html;
         }
 
+        function updateWeeklyScrollHint() {
+            const box = document.getElementById("weeklySummaryScroll");
+            const hint = document.getElementById("weeklyScrollHint");
+            if (!box || !hint) return;
+            const hayOverflow = (box.scrollWidth || 0) > (box.clientWidth || 0) + 2;
+            if (hayOverflow) hint.classList.remove("hidden");
+            else hint.classList.add("hidden");
+        }
+
         function renderWeeklySummaryTable() {
             const tbody = document.getElementById("weeklySummaryTableBody");
             if (!tbody) return;
@@ -5281,11 +5291,11 @@
 
             if (thead) {
                 let headHtml = `<tr>
-                    <th class="p-3.5 font-bold text-slate-700 min-w-[210px] sticky left-0 z-30 bg-slate-50">Tipo de Examen</th>`;
+                    <th class="p-2 font-bold text-slate-700 min-w-[170px] sticky left-0 z-30 bg-slate-50">Tipo de Examen</th>`;
                 for (let s = 1; s <= totalSemanas; s++) {
-                    headHtml += `<th class="p-2.5 text-center font-bold text-slate-700 min-w-[42px]" title="Semana Epidemiológica ${s}">S.E. ${s}</th>`;
+                    headHtml += `<th class="p-0.5 text-center font-bold text-slate-700 min-w-[21px] leading-tight" title="Semana Epidemiológica ${s}"><span class="block text-[7px] font-black text-slate-400 leading-none">S.E.</span>${s}</th>`;
                 }
-                headHtml += `<th class="p-3.5 text-center font-bold text-slate-700 text-brand-dark bg-slate-100 sticky right-0 z-30">Total</th></tr>`;
+                headHtml += `<th class="p-2 text-center font-bold text-slate-700 text-brand-dark bg-slate-100 sticky right-0 z-30 min-w-[48px]">Total</th></tr>`;
                 thead.innerHTML = headHtml;
             }
 
@@ -5318,11 +5328,12 @@
 
             if (totalGeneral === 0) {
                 tbody.innerHTML = `<tr><td colspan="${totalSemanas + 2}" class="p-4 text-center text-slate-400 italic">No se encontraron resultados con los filtros seleccionados</td></tr>`;
+                updateWeeklyScrollHint();
                 return;
             }
 
             const celdaSemana = (valor, semIdx) => {
-                const cls = valor > 0 ? "p-2.5 text-center text-slate-700 font-extrabold" : "p-2.5 text-center text-slate-300 font-bold";
+                const cls = valor > 0 ? "p-0.5 text-center text-[10px] leading-tight text-slate-700 font-extrabold" : "p-0.5 text-center text-[10px] leading-tight text-slate-300 font-bold";
                 return `<td class="${cls}" title="S.E. ${semIdx + 1}: ${valor} caso${valor === 1 ? '' : 's'}">${valor}</td>`;
             };
 
@@ -5334,35 +5345,36 @@
                 for (let s = 0; s < totalSemanas; s++) celdas += celdaSemana(reg.semanas[s], s);
                 html += `
                     <tr class="hover:bg-slate-50 border-b border-slate-100 transition-colors">
-                        <td class="p-3.5 text-slate-800 font-extrabold sticky left-0 z-10 bg-white">
-                            <div class="flex items-start gap-2">
-                                <span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0 mt-1.5"></span>
-                                <span>${escapeHtml(examen)}</span>
+                        <td class="p-2 text-slate-800 font-extrabold sticky left-0 z-10 bg-white min-w-[170px]">
+                            <div class="flex items-start gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0 mt-1"></span>
+                                <span class="leading-tight">${escapeHtml(examen)}</span>
                             </div>
                         </td>
                         ${celdas}
-                        <td class="p-3.5 text-center text-brand-dark bg-slate-50 font-black sticky right-0 z-10">${reg.total}</td>
+                        <td class="p-2 text-center text-brand-dark bg-slate-50 font-black sticky right-0 z-10 min-w-[48px]">${reg.total}</td>
                     </tr>
                 `;
             }
 
             let celdasTotales = "";
             for (let s = 0; s < totalSemanas; s++) {
-                celdasTotales += `<td class="p-2.5 text-center text-slate-800 font-black" title="S.E. ${s + 1}: ${totalesSemana[s]} caso${totalesSemana[s] === 1 ? '' : 's'}">${totalesSemana[s]}</td>`;
+                celdasTotales += `<td class="p-0.5 text-center text-[10px] leading-tight text-slate-800 font-black" title="S.E. ${s + 1}: ${totalesSemana[s]} caso${totalesSemana[s] === 1 ? '' : 's'}">${totalesSemana[s]}</td>`;
             }
             html += `
                 <tr class="bg-slate-50 border-t-2 border-slate-200">
-                    <td class="p-3.5 text-slate-900 font-black uppercase sticky left-0 z-10 bg-slate-50">
-                        <div class="flex items-start gap-2">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#0c5c4c] shrink-0 mt-1.5"></span>
+                    <td class="p-2 text-slate-900 font-black uppercase sticky left-0 z-10 bg-slate-50 min-w-[170px]">
+                        <div class="flex items-start gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#0c5c4c] shrink-0 mt-1"></span>
                             <span>TOTAL</span>
                         </div>
                     </td>
                     ${celdasTotales}
-                    <td class="p-3.5 text-center text-brand-dark bg-slate-100 font-black sticky right-0 z-10">${totalGeneral}</td>
+                    <td class="p-2 text-center text-brand-dark bg-slate-100 font-black sticky right-0 z-10 min-w-[48px]">${totalGeneral}</td>
                 </tr>
             `;
             tbody.innerHTML = html;
+            updateWeeklyScrollHint();
         }
 
         function toggleWeeklySummaryCollapse() {
