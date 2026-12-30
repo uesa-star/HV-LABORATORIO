@@ -423,6 +423,57 @@
             </div>
         </section>
 
+        <!-- ================= RESUMEN EPIDEMIOLÓGICO SEMANAL DE PATÓGENOS VIGILADOS ================= -->
+        <section class="w-full border-b border-slate-200/80 shadow-sm overflow-hidden no-print bg-white">
+            <div onclick="toggleWeeklySummaryCollapse()" class="bg-[#0c5c4c] text-white px-6 py-4 flex items-center justify-between cursor-pointer select-none hover:bg-[#09473b] transition-colors">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/10 p-2 rounded-xl text-emerald-300">
+                        <i class="fa-solid fa-calendar-week text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xs md:text-sm font-extrabold uppercase tracking-wider leading-none">RESUMEN EPIDEMIOLÓGICO SEMANAL DE PATÓGENOS VIGILADOS</h2>
+                        <p class="text-[9px] text-emerald-250/90 font-bold uppercase tracking-wide mt-1.5 animate-pulse">HAGA CLIC AQUÍ PARA EXPANDIR / CONTRAER EL CENSO SEMANAL POR TIPO DE EXAMEN</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="bg-emerald-500/20 text-emerald-300 text-[10px] px-3 py-1.5 rounded-full font-black uppercase border border-emerald-500/30 flex items-center gap-1.5 animate-pulse shrink-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> PROCESANDO EN VIVO
+                    </span>
+                    <i id="weeklySummaryCollapseIcon" class="fa-solid fa-chevron-down text-white transition-transform duration-300 ml-1.5"></i>
+                </div>
+            </div>
+            
+            <div id="weeklySummaryCollapseContent" class="hidden p-6 bg-white border-t border-slate-100 transition-all duration-300">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 pb-3 border-b border-slate-100 gap-3">
+                    <div>
+                        <span class="text-xs font-black text-[#0c5c4c] uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-table-columns"></i> CASOS POR TIPO DE EXAMEN Y SEMANA EPIDEMIOLÓGICA (S.E. 1 - 52)
+                        </span>
+                        <p class="text-[10px] text-slate-400 font-bold mt-1">Mismos tipos de examen del resumen superior, desglosados por semana epidemiológica (S.E.) · Total por semana y sumatoria general</p>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <button id="btnWeeklyLimit5" onclick="setSummaryLimit(5)" class="py-1.5 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-sm border border-emerald-500/20 bg-[#0c5c4c] text-white">Top 5</button>
+                        <button id="btnWeeklyLimit10" onclick="setSummaryLimit(10)" class="py-1.5 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-sm border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">Top 10</button>
+                        <button id="btnWeeklyLimitAll" onclick="setSummaryLimit('ALL')" class="py-1.5 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-sm border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">Mostrar Todos</button>
+                    </div>
+                </div>
+                <div class="overflow-auto custom-scrollbar max-h-[70vh]">
+                    <table class="w-full text-xs text-left text-slate-600 font-bold min-w-[2400px]">
+                        <thead id="weeklySummaryTableHead" class="text-[10px] text-slate-500 uppercase bg-slate-50 border-b border-slate-200 sticky top-0 z-10"></thead>
+                        <tbody id="weeklySummaryTableBody" class="divide-y divide-slate-100 font-bold text-sm">
+                            <tr>
+                                <td colspan="54" class="p-4 text-center text-slate-400 italic">Cargando base epidemiológica...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mt-3 gap-2">
+                    <p class="text-[10px] text-slate-400 font-bold">La semana se toma directamente de la columna S.E. (semana epidemiológica) de cada registro. <span id="weeklySummaryDetalle" class="text-slate-500 font-black"></span></p>
+                    <span id="weeklySummaryBadge" class="text-[10px] font-black text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full uppercase whitespace-nowrap">TOTAL 52 SEMANAS: 0 CASOS</span>
+                </div>
+            </div>
+        </section>
+
         <!-- CUERPO DEL CONTENIDO DEL DASHBOARD -->    
         <main class="flex-1 max-w-[1850px] w-full mx-auto p-4 md:p-6 space-y-6">
 
@@ -810,13 +861,13 @@
             </section>
 
             <!-- ================= 5. KARDEX CLÍNICO INDIVIDUALIZADO (HISTORIAL PROTEGIDO) ================= -->
-            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow relative min-h-[300px]">
-                <div class="bg-brand-dark text-white px-5 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-slate-900">
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hover:shadow-md transition-shadow relative">
+                <div onclick="handleKardexHeaderClick(event)" class="bg-brand-dark text-white px-5 py-4 flex flex-col md:flex-row md:items-center md:justify-start gap-3 border-b border-slate-900 cursor-pointer select-none" title="Clic para expandir / contraer el Kardex">
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-clipboard-list text-emerald-400"></i>
                         <div>
                             <h2 class="text-xs font-extrabold uppercase tracking-wider leading-none">Kardex de Monitoreo Individual</h2>
-                            <p class="text-[8px] text-slate-300 font-bold uppercase tracking-widest mt-1.5">Monitoreo de Pacientes en Tiempo Real</p>
+                            <p class="text-[8px] text-slate-300 font-bold uppercase tracking-widest mt-1.5">Monitoreo de Pacientes en Tiempo Real <span class="text-emerald-300">· CLIC EN LA FLECHA PARA CONTRAER / EXPANDIR</span></p>
                         </div>
                     </div>
                     
@@ -837,8 +888,12 @@
                             <i class="fa-solid fa-key"></i> MI PIN
                         </button>
                     </div>
+                    <button type="button" id="kardexCollapseBtn" class="ml-auto shrink-0 h-8 w-8 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center transition-colors no-print" title="Expandir / contraer el Kardex" aria-label="Expandir o contraer el Kardex" aria-expanded="false">
+                        <i id="kardexCollapseIcon" class="fa-solid fa-chevron-down text-white text-xs transition-transform duration-300"></i>
+                    </button>
                 </div>
 
+                <div id="kardexCollapseContent" class="hidden">
                 <!-- Banner Informativo de Bienvenida Médica -->
                 <div id="kardexWelcomeBanner" class="hidden bg-emerald-50 border-b border-emerald-250/80 px-5 py-3 items-center justify-between gap-3 text-xs font-bold text-emerald-800 transition-all duration-300">
                     <div class="flex items-center gap-2">
@@ -984,6 +1039,7 @@
                             <button id="btnNextPage" onclick="nextKardexPage()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-600 px-3 py-1.5 rounded-xl text-[10px] uppercase font-bold">Siguiente</button>
                         </div>
                     </div>
+                </div>
                 </div>
             </section>
 
@@ -4037,6 +4093,7 @@
             renderCharts();
             renderSummaryTable();
             renderMonthlySummaryTable();
+            renderWeeklySummaryTable();
             if (isKardexUnlocked) {
                 renderKardexTable();
             }
@@ -5183,6 +5240,145 @@
             tbody.innerHTML = html;
         }
 
+        function renderWeeklySummaryTable() {
+            const tbody = document.getElementById("weeklySummaryTableBody");
+            if (!tbody) return;
+            const thead = document.getElementById("weeklySummaryTableHead");
+
+            // Semanas epidemiologicas: 1 a 52 (si la data trae S.E. 53 se agrega dinamicamente)
+            let totalSemanas = 52;
+            filteredData.forEach(d => {
+                const s = parseInt(d.sem, 10);
+                if (!isNaN(s) && s > totalSemanas) totalSemanas = Math.min(53, s);
+            });
+
+            // Misma agrupacion por Tipo de Examen del resumen superior, separando los casos por S.E.
+            const examenesMap = {};
+            filteredData.forEach(d => {
+                if (!d.diagnostic) return;
+                let semIdx = parseInt(d.sem, 10);
+                if (isNaN(semIdx) || semIdx < 1) semIdx = 1;
+                if (semIdx > totalSemanas) semIdx = totalSemanas;
+                if (!examenesMap[d.diagnostic]) examenesMap[d.diagnostic] = { semanas: Array(totalSemanas).fill(0), total: 0 };
+                examenesMap[d.diagnostic].semanas[semIdx - 1]++;
+                examenesMap[d.diagnostic].total++;
+            });
+
+            const sortedExamenes = Object.keys(examenesMap).sort((a, b) => examenesMap[b].total - examenesMap[a].total);
+            let limit = sortedExamenes.length;
+            if (summaryViewLimit !== "ALL") {
+                limit = Math.min(summaryViewLimit, sortedExamenes.length);
+            }
+
+            // Totales por semana y sumatoria general (sobre todos los tipos de examen filtrados)
+            const totalesSemana = Array(totalSemanas).fill(0);
+            let totalGeneral = 0;
+            sortedExamenes.forEach(examen => {
+                const reg = examenesMap[examen];
+                totalGeneral += reg.total;
+                for (let s = 0; s < totalSemanas; s++) totalesSemana[s] += reg.semanas[s];
+            });
+
+            if (thead) {
+                let headHtml = `<tr>
+                    <th class="p-3.5 font-bold text-slate-700 min-w-[210px] sticky left-0 z-30 bg-slate-50">Tipo de Examen</th>`;
+                for (let s = 1; s <= totalSemanas; s++) {
+                    headHtml += `<th class="p-2.5 text-center font-bold text-slate-700 min-w-[42px]" title="Semana Epidemiológica ${s}">S.E. ${s}</th>`;
+                }
+                headHtml += `<th class="p-3.5 text-center font-bold text-slate-700 text-brand-dark bg-slate-100 sticky right-0 z-30">Total</th></tr>`;
+                thead.innerHTML = headHtml;
+            }
+
+            let rangoBadge = `TOTAL ${totalSemanas} SEMANAS`;
+            try {
+                const ySel = document.getElementById("filterYear");
+                const wSel = document.getElementById("filterWeek");
+                const partes = [];
+                if (ySel && ySel.value && ySel.value !== "ALL") partes.push("AÑO " + ySel.value);
+                if (wSel && wSel.value && wSel.value !== "ALL") partes.push("S.E. " + wSel.value);
+                if (partes.length) rangoBadge = partes.join(" · ");
+            } catch (e) {}
+            const badge = document.getElementById("weeklySummaryBadge");
+            if (badge) badge.textContent = `${rangoBadge}: ${totalGeneral} CASOS`;
+
+            const detalle = document.getElementById("weeklySummaryDetalle");
+            if (detalle) {
+                if (totalGeneral === 0) {
+                    detalle.textContent = "";
+                } else {
+                    let semTop = 0;
+                    for (let i = 1; i < totalSemanas; i++) {
+                        if (totalesSemana[i] > totalesSemana[semTop]) semTop = i;
+                    }
+                    const pctTop = (totalesSemana[semTop] / totalGeneral * 100).toFixed(1);
+                    const notaMostrados = limit < sortedExamenes.length ? ` · Mostrando ${limit} de ${sortedExamenes.length} tipos (el TOTAL suma todos los filtrados)` : "";
+                    detalle.textContent = `Semana con más casos: S.E. ${semTop + 1} (${totalesSemana[semTop]} · ${pctTop}%)${notaMostrados}.`;
+                }
+            }
+
+            if (totalGeneral === 0) {
+                tbody.innerHTML = `<tr><td colspan="${totalSemanas + 2}" class="p-4 text-center text-slate-400 italic">No se encontraron resultados con los filtros seleccionados</td></tr>`;
+                return;
+            }
+
+            const celdaSemana = (valor, semIdx) => {
+                const cls = valor > 0 ? "p-2.5 text-center text-slate-700 font-extrabold" : "p-2.5 text-center text-slate-300 font-bold";
+                return `<td class="${cls}" title="S.E. ${semIdx + 1}: ${valor} caso${valor === 1 ? '' : 's'}">${valor}</td>`;
+            };
+
+            let html = "";
+            for (let i = 0; i < limit; i++) {
+                const examen = sortedExamenes[i];
+                const reg = examenesMap[examen];
+                let celdas = "";
+                for (let s = 0; s < totalSemanas; s++) celdas += celdaSemana(reg.semanas[s], s);
+                html += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100 transition-colors">
+                        <td class="p-3.5 text-slate-800 font-extrabold sticky left-0 z-10 bg-white">
+                            <div class="flex items-start gap-2">
+                                <span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0 mt-1.5"></span>
+                                <span>${escapeHtml(examen)}</span>
+                            </div>
+                        </td>
+                        ${celdas}
+                        <td class="p-3.5 text-center text-brand-dark bg-slate-50 font-black sticky right-0 z-10">${reg.total}</td>
+                    </tr>
+                `;
+            }
+
+            let celdasTotales = "";
+            for (let s = 0; s < totalSemanas; s++) {
+                celdasTotales += `<td class="p-2.5 text-center text-slate-800 font-black" title="S.E. ${s + 1}: ${totalesSemana[s]} caso${totalesSemana[s] === 1 ? '' : 's'}">${totalesSemana[s]}</td>`;
+            }
+            html += `
+                <tr class="bg-slate-50 border-t-2 border-slate-200">
+                    <td class="p-3.5 text-slate-900 font-black uppercase sticky left-0 z-10 bg-slate-50">
+                        <div class="flex items-start gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#0c5c4c] shrink-0 mt-1.5"></span>
+                            <span>TOTAL</span>
+                        </div>
+                    </td>
+                    ${celdasTotales}
+                    <td class="p-3.5 text-center text-brand-dark bg-slate-100 font-black sticky right-0 z-10">${totalGeneral}</td>
+                </tr>
+            `;
+            tbody.innerHTML = html;
+        }
+
+        function toggleWeeklySummaryCollapse() {
+            const content = document.getElementById("weeklySummaryCollapseContent");
+            const icon = document.getElementById("weeklySummaryCollapseIcon");
+            if (!content) return;
+            if (content.classList.contains("hidden")) {
+                content.classList.remove("hidden");
+                if (icon) icon.classList.add("rotate-180");
+                renderWeeklySummaryTable();
+            } else {
+                content.classList.add("hidden");
+                if (icon) icon.classList.remove("rotate-180");
+            }
+        }
+
         function toggleMonthlySummaryCollapse() {
             const content = document.getElementById("monthlySummaryCollapseContent");
             const icon = document.getElementById("monthlySummaryCollapseIcon");
@@ -5206,8 +5402,11 @@
             const mBtn5 = document.getElementById("btnMonthlyLimit5");
             const mBtn10 = document.getElementById("btnMonthlyLimit10");
             const mBtnAll = document.getElementById("btnMonthlyLimitAll");
+            const wBtn5 = document.getElementById("btnWeeklyLimit5");
+            const wBtn10 = document.getElementById("btnWeeklyLimit10");
+            const wBtnAll = document.getElementById("btnWeeklyLimitAll");
             
-            [btn5, btn10, btnAll, mBtn5, mBtn10, mBtnAll].forEach(b => {
+            [btn5, btn10, btnAll, mBtn5, mBtn10, mBtnAll, wBtn5, wBtn10, wBtnAll].forEach(b => {
                 if (b) {
                     b.className = "py-1.5 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-sm border border-slate-200 bg-white text-slate-600 hover:bg-slate-50";
                 }
@@ -5215,7 +5414,8 @@
 
             const activeBtn = limit === 5 ? btn5 : (limit === 10 ? btn10 : btnAll);
             const activeMBtn = limit === 5 ? mBtn5 : (limit === 10 ? mBtn10 : mBtnAll);
-            [activeBtn, activeMBtn].forEach(b => {
+            const activeWBtn = limit === 5 ? wBtn5 : (limit === 10 ? wBtn10 : wBtnAll);
+            [activeBtn, activeMBtn, activeWBtn].forEach(b => {
                 if (b) {
                     b.className = "py-1.5 px-4 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all shadow-sm border border-emerald-500/20 bg-[#0c5c4c] text-white";
                 }
@@ -5223,6 +5423,7 @@
 
             renderSummaryTable();
             renderMonthlySummaryTable();
+            renderWeeklySummaryTable();
         }
 
         function getKardexFiltered() {
@@ -5326,6 +5527,40 @@
             document.getElementById("kardexSearch").value = "";
             currentKardexPage = 1;
             renderKardexTable();
+        }
+
+        // ===== CONTRAER / EXPANDIR EL MODULO KARDEX =====
+        let kardexCollapsed = true;
+
+        function handleKardexHeaderClick(ev) {
+            const t = ev && ev.target;
+            if (t && t.closest && (t.closest("#kardexHeaderControls") || t.closest("input, select, textarea, a"))) return;
+            toggleKardexCollapse();
+        }
+
+        function toggleKardexCollapse() {
+            const content = document.getElementById("kardexCollapseContent");
+            const icon = document.getElementById("kardexCollapseIcon");
+            const btn = document.getElementById("kardexCollapseBtn");
+            if (!content) return;
+            kardexCollapsed = !kardexCollapsed;
+            if (kardexCollapsed) {
+                content.classList.add("hidden");
+                if (icon) icon.classList.remove("rotate-180");
+                if (btn) btn.setAttribute("aria-expanded", "false");
+            } else {
+                content.classList.remove("hidden");
+                if (icon) icon.classList.add("rotate-180");
+                if (btn) btn.setAttribute("aria-expanded", "true");
+                if (isKardexUnlocked) {
+                    const controls = document.getElementById("kardexHeaderControls");
+                    if (controls) {
+                        controls.classList.remove("hidden");
+                        controls.classList.add("flex");
+                    }
+                    renderKardexTable();
+                }
+            }
         }
 
         function toggleSummaryCollapse() {
