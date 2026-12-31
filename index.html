@@ -323,20 +323,12 @@
                         
                         <div class="flex flex-col gap-1.5">
                             <span class="text-[9px] uppercase tracking-wider text-slate-400">Años en Vigilancia</span>
-                            <div class="year-checkboxes" id="yearCheckboxes">
-                                <label class="flex items-center gap-2 cursor-pointer select-none py-1.5 px-1.5 rounded-lg hover:bg-white mb-1">
-                                    <input type="checkbox" id="chkYear2024" class="w-4 h-4 accent-[#0c5c4c] cursor-pointer" checked>
-                                    <span class="text-[11px] font-medium text-slate-700">2024</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer select-none py-1.5 px-1.5 rounded-lg hover:bg-white mb-1">
-                                    <input type="checkbox" id="chkYear2025" class="w-4 h-4 accent-[#0c5c4c] cursor-pointer" checked>
-                                    <span class="text-[11px] font-medium text-slate-700">2025</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer select-none py-1.5 px-1.5 rounded-lg hover:bg-white mb-1">
-                                    <input type="checkbox" id="chkYear2026" class="w-4 h-4 accent-[#0c5c4c] cursor-pointer" checked>
-                                    <span class="text-[11px] font-medium text-slate-700">2026</span>
-                                </label>
-                            </div>
+                            <select id="filterYear" onchange="applyFilters()" class="w-full bg-white border border-slate-200 text-slate-800 text-xs rounded-lg px-3 py-2.5 font-bold focus:ring-2 focus:ring-[#0b5443] focus:outline-none shadow-sm cursor-pointer h-[38px]">
+                                <option value="ALL" selected>Todos los Años</option>
+                                <option value="2024">2024</option>
+                                <option value="2025">2025</option>
+                                <option value="2026">2026</option>
+                            </select>
                         </div>
 
                         <div class="flex flex-col gap-1.5">
@@ -4198,32 +4190,14 @@
         }
 
         function applyFilters() {
-            // Leer estado de las casillas de años
-            const chk2024 = document.getElementById("chkYear2024");
-            const chk2025 = document.getElementById("chkYear2025");
-            const chk2026 = document.getElementById("chkYear2026");
-            const y2024 = chk2024 && chk2024.checked;
-            const y2025 = chk2025 && chk2025.checked;
-            const y2026 = chk2026 && chk2026.checked;
-            const selectedYears = [];
-            if (y2024) selectedYears.push(2024);
-            if (y2025) selectedYears.push(2025);
-            if (y2026) selectedYears.push(2026);
-            
+            const yVal = document.getElementById("filterYear").value;
             const tVals = getSelectedTestTypes();
             const wVal = document.getElementById("filterWeek").value;
             const rVal = document.getElementById("filterResult").value;
             const sVal = document.getElementById("filterSector").value;
 
             filteredData = dbRawData.filter(d => {
-                // Si hay casillas marcadas, filtrar SOLO por esos años
-                // Si ninguna está marcada, usar comportamiento normal (todos los años)
-                const anoDelRegistro = String(d.ano);
-                if (selectedYears.length > 0) {
-                    // Modo casillas: solo los años marcados
-                    if (!selectedYears.includes(parseInt(anoDelRegistro))) return false;
-                }
-                // Aplicar tipos de prueba si hay alguno seleccionado
+                if (yVal !== "ALL" && String(d.ano) !== yVal) return false;
                 if (tVals.length > 0 && !tVals.includes(d.diagnostic)) return false;
                 if (wVal !== "ALL" && String(d.sem) !== wVal) return false;
                 if (rVal !== "ALL") {
@@ -4257,13 +4231,8 @@
             document.getElementById("filterWeek").value = "ALL";
             document.getElementById("filterResult").value = "ALL";
             document.getElementById("filterSector").value = "ALL";
-            // Restablecer casillas de años
-            const chk2024 = document.getElementById("chkYear2024");
-            const chk2025 = document.getElementById("chkYear2025");
-            const chk2026 = document.getElementById("chkYear2026");
-            if (chk2024) chk2024.checked = true;
-            if (chk2025) chk2025.checked = true;
-            if (chk2026) chk2026.checked = true;
+            // Restablecer selector de años
+            document.getElementById("filterYear").value = "ALL";
             applyFilters();
             showToast("Filtros de control restablecidos", "info");
         }
