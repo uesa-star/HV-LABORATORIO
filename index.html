@@ -323,35 +323,25 @@
                         
                         <div class="flex flex-col gap-1.5">
                             <span class="text-[9px] uppercase tracking-wider text-slate-400">Años en Vigilancia</span>
-                            <input type="hidden" id="filterYear" value="ALL">
+                            <input type="hidden" id="filterYear" value="NONE">
                             <div id="filterYearWrap" class="relative">
                                 <button type="button" id="filterYearBtn" onclick="toggleYearDropdown(event)" class="w-full bg-white border border-slate-200 text-slate-800 text-xs rounded-lg px-3 font-bold focus:ring-2 focus:ring-[#0b5443] focus:outline-none shadow-sm cursor-pointer h-[38px] flex items-center justify-between gap-2 text-left hover:border-slate-300 transition-colors" title="Marca uno o varios años">
-                                    <span id="filterYearBtnText" class="truncate min-w-0">Todos los Años</span>
+                                    <span id="filterYearBtnText" class="truncate min-w-0">Sin años seleccionados</span>
                                     <i id="filterYearBtnIcon" class="fa-solid fa-chevron-down text-[10px] text-slate-500 transition-transform duration-200 shrink-0"></i>
                                 </button>
                                 <div id="filterYearMenu" class="hidden bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden" style="min-width: 210px;">
                                     <div class="p-2 border-b border-slate-100 bg-slate-50">
                                         <div class="flex items-center justify-between gap-2">
                                             <span class="text-[10px] font-black text-slate-600 uppercase tracking-wide">Años en Vigilancia</span>
-                                            <span id="filterYearCount" class="text-[9px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full uppercase whitespace-nowrap">Todos</span>
+                                            <span id="filterYearCount" class="text-[9px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full uppercase whitespace-nowrap">0 marcados</span>
                                         </div>
                                     </div>
-                                    <div id="yearCheckboxes" class="year-checkboxes p-2 space-y-1">
-                                        <label class="flex items-center gap-2 cursor-pointer select-none py-1.5 px-2 rounded-lg hover:bg-slate-50">
-                                            <input type="checkbox" id="chkYear2024" onchange="onYearCheckboxChange()" class="w-4 h-4 accent-[#0c5c4c] cursor-pointer" checked>
-                                            <span class="text-[11px] font-bold text-slate-700">2024</span>
-                                        </label>
-                                        <label class="flex items-center gap-2 cursor-pointer select-none py-1.5 px-2 rounded-lg hover:bg-slate-50">
-                                            <input type="checkbox" id="chkYear2025" onchange="onYearCheckboxChange()" class="w-4 h-4 accent-[#0c5c4c] cursor-pointer" checked>
-                                            <span class="text-[11px] font-bold text-slate-700">2025</span>
-                                        </label>
-                                        <label class="flex items-center gap-2 cursor-pointer select-none py-1.5 px-2 rounded-lg hover:bg-slate-50">
-                                            <input type="checkbox" id="chkYear2026" onchange="onYearCheckboxChange()" class="w-4 h-4 accent-[#0c5c4c] cursor-pointer" checked>
-                                            <span class="text-[11px] font-bold text-slate-700">2026</span>
-                                        </label>
-                                    </div>
+                                    <div id="yearCheckboxes" data-year-checkboxes-v2 class="year-checkboxes p-2 space-y-0.5" style="max-height: 252px; overflow-y: auto;"></div>
                                     <div class="p-2 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
-                                        <button type="button" onclick="selectAllYears()" class="text-[10px] font-black uppercase tracking-wider text-slate-500 hover:text-[#0c5c4c] px-2 py-1">Todos</button>
+                                        <div class="flex items-center gap-1">
+                                            <button type="button" onclick="selectAllYears()" class="text-[10px] font-black uppercase tracking-wider text-slate-500 hover:text-[#0c5c4c] px-2 py-1" title="Marcar todos los años">Todos</button>
+                                            <button type="button" onclick="clearAllYears()" class="text-[10px] font-black uppercase tracking-wider text-slate-500 hover:text-[#0c5c4c] px-2 py-1" title="Desmarcar todos los años">Ninguno</button>
+                                        </div>
                                         <button type="button" onclick="closeYearDropdown()" class="text-[10px] font-black uppercase tracking-wider bg-[#0c5c4c] hover:bg-[#09473b] text-white px-3 py-1.5 rounded-lg shadow-sm">Aplicar</button>
                                     </div>
                                 </div>
@@ -4027,62 +4017,147 @@
         // ===== FILTRO MULTIPLE POR TIPO DE PRUEBA / ENFERMEDAD (CHECKBOXES) =====
         let selectedTestTypes = new Set();
 
-        // ===== FILTRO DE AÑOS (casillas 2024/2025/2026 -> token en #filterYear) =====
+        // ===== FILTRO DE ANIOS (casillas dinamicas: 2026 primero, luego el resto) =====
         function parseYearFilterTokens(raw) {
             const s = raw == null ? "ALL" : String(raw).trim();
-            if (!s || s === "ALL") return [];
+            if (!s || s === "ALL" || /^NONE$/i.test(s)) return [];
             return s.split(",").map(x => x.trim()).filter(x => /^\d{4}$/.test(x));
         }
         function getYearFilterToken() {
             const el = document.getElementById("filterYear");
             const raw = el && el.value != null ? String(el.value).trim() : "ALL";
+            if (/^NONE$/i.test(raw)) return "NONE";
             const yrs = parseYearFilterTokens(raw);
             return yrs.length ? yrs.join(",") : "ALL";
         }
+        function getAllDataYears() {
+            try {
+                if (typeof dbRawData !== "undefined" && Array.isArray(dbRawData)) {
+                    const seen = {};
+                    dbRawData.forEach(d => {
+                        const y = parseInt(d && d.ano, 10);
+                        if (!isNaN(y) && y > 0) seen[y] = true;
+                    });
+                    return Object.keys(seen).map(Number).sort((a, b) => b - a);
+                }
+            } catch (e) {}
+            return [];
+        }
+        function orderYearsForList(years) {
+            const arr = years.slice().sort((a, b) => b - a);
+            // 2026 siempre primero en la lista; luego el resto de mayor a menor
+            const i26 = arr.indexOf(2026);
+            if (i26 > 0) { arr.splice(i26, 1); arr.unshift(2026); }
+            return arr;
+        }
+        function getYearFromChk(chk) {
+            if (!chk) return "";
+            const cands = [
+                (chk.getAttribute ? chk.getAttribute("data-year") : ""),
+                chk.value,
+                (chk.id ? String(chk.id).replace("chkYear", "") : "")
+            ];
+            for (let i = 0; i < cands.length; i++) {
+                const v = String(cands[i] == null ? "" : cands[i]);
+                if (/^\d{4}$/.test(v)) return v;
+            }
+            return "";
+        }
+        function getYearCheckboxEls() {
+            let els = [];
+            const cont = document.getElementById("yearCheckboxes");
+            if (cont && cont.querySelectorAll) {
+                try { els = Array.from(cont.querySelectorAll('input[type="checkbox"][data-year]')); } catch (e) { els = []; }
+            }
+            if (!els.length) {
+                ["chkYear2024", "chkYear2025", "chkYear2026"].forEach(id => {
+                    const chk = document.getElementById(id);
+                    if (chk) els.push(chk);
+                });
+            }
+            return els;
+        }
+        function renderYearCheckboxes() {
+            const cont = document.getElementById("yearCheckboxes");
+            if (!cont) return;
+            const years = orderYearsForList(getAllDataYears());
+            if (!years.length) return;
+            const token = getYearFilterToken();
+            const sel = parseYearFilterTokens(token);
+            let out = "";
+            years.forEach(yr => {
+                const checked = token === "NONE" ? false : (sel.length === 0 || sel.includes(String(yr)));
+                out += '<label class="flex items-center gap-2 cursor-pointer select-none py-1.5 px-2 rounded-lg hover:bg-slate-50">'
+                    + '<input type="checkbox" id="chkYear' + yr + '" value="' + yr + '" data-year="' + yr + '" onchange="onYearCheckboxChange()" class="w-4 h-4 accent-[#0c5c4c] cursor-pointer"' + (checked ? " checked" : "") + '>'
+                    + '<span class="text-[11px] font-bold text-slate-700">' + yr + '</span>'
+                    + '</label>';
+            });
+            cont.innerHTML = out;
+        }
         function updateYearUI() {
-            const yrs = parseYearFilterTokens(getYearFilterToken()).sort();
+            const token = getYearFilterToken();
+            const yrs = parseYearFilterTokens(token).slice().sort((a, b) => a - b);
+            const total = getYearCheckboxEls().length;
             const txt = document.getElementById("filterYearBtnText");
-            if (txt) txt.textContent = yrs.length === 0 ? "Todos los Años" : (yrs.length === 1 ? "Año " + yrs[0] : yrs.join(", "));
+            let label;
+            if (token === "NONE") label = "Sin años seleccionados";
+            else if (yrs.length === 0 || (total > 0 && yrs.length === total)) label = "Todos los Años";
+            else if (yrs.length === 1) label = "Año " + yrs[0];
+            else if (yrs.length <= 3) label = yrs.join(", ");
+            else label = yrs.length + " años seleccionados";
+            if (txt) txt.textContent = label;
             const btn = document.getElementById("filterYearBtn");
             if (btn) {
-                btn.title = yrs.length === 0 ? "Marca uno o varios años" : "Años seleccionados: " + yrs.join(", ");
-                if (btn.style) btn.style.borderColor = yrs.length ? "#0c5c4c" : "";
+                btn.title = token === "NONE" ? "Ningún año marcado" : (yrs.length === 0 ? "Marca uno o varios años" : "Años seleccionados: " + yrs.join(", "));
+                if (btn.style) btn.style.borderColor = (token === "NONE" || yrs.length) ? "#0c5c4c" : "";
             }
             const count = document.getElementById("filterYearCount");
-            if (count) count.textContent = yrs.length === 0 ? "Todos" : (yrs.length === 1 ? "1 marcado" : `${yrs.length} marcados`);
+            if (count) count.textContent = token === "NONE" ? "0 marcados" : (yrs.length === 0 ? "Todos" : (yrs.length === 1 ? "1 marcado" : yrs.length + " marcados"));
         }
         function syncYearCheckboxesFromFilter() {
-            const yrs = parseYearFilterTokens(getYearFilterToken());
-            ["chkYear2024", "chkYear2025", "chkYear2026"].forEach(id => {
-                const chk = document.getElementById(id);
-                if (chk) chk.checked = yrs.length === 0 || yrs.includes(id.replace("chkYear", ""));
+            const token = getYearFilterToken();
+            const yrs = parseYearFilterTokens(token);
+            getYearCheckboxEls().forEach(chk => {
+                const y = getYearFromChk(chk);
+                if (!y) return;
+                chk.checked = token === "NONE" ? false : (yrs.length === 0 || yrs.includes(y));
             });
             updateYearUI();
         }
         function onYearCheckboxChange() {
-            const ids = ["chkYear2024", "chkYear2025", "chkYear2026"];
-            let checked = [];
-            ids.forEach(id => {
-                const chk = document.getElementById(id);
-                if (chk && chk.checked) checked.push(id.replace("chkYear", ""));
+            const els = getYearCheckboxEls();
+            const all = els.map(getYearFromChk).filter(Boolean);
+            const checked = [];
+            els.forEach(chk => {
+                if (chk && chk.checked) {
+                    const y = getYearFromChk(chk);
+                    if (y) checked.push(y);
+                }
             });
-            // Ninguna casilla marcada = todos los años (se vuelven a marcar las tres)
-            if (checked.length === 0) {
-                ids.forEach(id => { const chk = document.getElementById(id); if (chk) chk.checked = true; });
-                checked = ["2024", "2025", "2026"];
-            }
             const fy = document.getElementById("filterYear");
-            if (fy) fy.value = checked.length === 3 ? "ALL" : checked.join(",");
+            if (checked.length === 0) {
+                // El usuario desmarco todo: no se remarca nada automaticamente
+                if (fy) fy.value = "NONE";
+            } else if (all.length > 0 && checked.length === all.length) {
+                if (fy) fy.value = "ALL";
+            } else {
+                const uniq = Array.from(new Set(checked)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+                if (fy) fy.value = uniq.join(",");
+            }
             updateYearUI();
             applyFilters();
         }
         function selectAllYears() {
-            ["chkYear2024", "chkYear2025", "chkYear2026"].forEach(id => {
-                const chk = document.getElementById(id);
-                if (chk) chk.checked = true;
-            });
+            getYearCheckboxEls().forEach(chk => { if (chk) chk.checked = true; });
             const fy = document.getElementById("filterYear");
             if (fy) fy.value = "ALL";
+            updateYearUI();
+            applyFilters();
+        }
+        function clearAllYears() {
+            getYearCheckboxEls().forEach(chk => { if (chk) chk.checked = false; });
+            const fy = document.getElementById("filterYear");
+            if (fy) fy.value = "NONE";
             updateYearUI();
             applyFilters();
         }
@@ -4097,8 +4172,12 @@
             let left = r.left;
             if (left + width > vw - 8) left = vw - width - 8;
             if (left < 8) left = 8;
+            const menuH = (menu.offsetHeight && menu.offsetHeight > 0) ? menu.offsetHeight : 332;
             let top = r.bottom + 4;
-            if (top + 230 > vh && r.top > 260) top = Math.max(8, r.top - 234);
+            if (top + menuH > vh - 8) {
+                if (r.top - menuH - 4 >= 8) top = r.top - menuH - 4;
+                else top = Math.max(8, vh - menuH - 8);
+            }
             if (menu.style) {
                 menu.style.position = "fixed";
                 menu.style.left = left + "px";
@@ -4298,6 +4377,7 @@
                 selectYear.innerHTML = '<option value="ALL" selected>Todos los Años</option>';
                 years.forEach(yr => selectYear.innerHTML += `<option value="${escapeHtml(yr)}">Año ${escapeHtml(yr)}</option>`);
             } else {
+                renderYearCheckboxes();
                 syncYearCheckboxesFromFilter();
             }
 
@@ -4335,14 +4415,16 @@
         }
 
         function applyFilters() {
-            const yTokens = parseYearFilterTokens(getYearFilterToken());
-            const filterAllYears = yTokens.length === 0;
+            const yRawToken = getYearFilterToken();
+            const filterNoYears = yRawToken === "NONE";
+            const yTokens = filterNoYears ? [] : parseYearFilterTokens(yRawToken);
+            const filterAllYears = !filterNoYears && yTokens.length === 0;
             const tVals = getSelectedTestTypes();
             const wVal = document.getElementById("filterWeek").value;
             const rVal = document.getElementById("filterResult").value;
             const sVal = document.getElementById("filterSector").value;
 
-            filteredData = dbRawData.filter(d => {
+            filteredData = filterNoYears ? [] : dbRawData.filter(d => {
                 if (!filterAllYears && !yTokens.includes(String(d.ano))) return false;
                 if (tVals.length > 0 && !tVals.includes(d.diagnostic)) return false;
                 if (wVal !== "ALL" && String(d.sem) !== wVal) return false;
@@ -4378,11 +4460,7 @@
             document.getElementById("filterResult").value = "ALL";
             document.getElementById("filterSector").value = "ALL";
             const fy = document.getElementById("filterYear");
-            if (fy) fy.value = "ALL";
-            ["chkYear2024", "chkYear2025", "chkYear2026"].forEach(id => {
-                const chk = document.getElementById(id);
-                if (chk) chk.checked = true;
-            });
+            if (fy) fy.value = "NONE";
             selectedTestTypes.clear();
             const _fts = document.getElementById("filterTestTypeSearch");
             if (_fts) _fts.value = "";
@@ -4481,28 +4559,30 @@
         const ANIOS_COMPARATIVOS = [2024, 2025, 2026];
         const COLORES_ANIO = { 2024: '#14b8a6', 2025: '#f59e0b', 2026: '#3b82f6' };
         const COLOR_ANIO_DEFAULT = '#8b5cf6';
+        const COLORES_ANIO_EXTRA = ['#8b5cf6', '#ef4444', '#10b981', '#ec4899', '#6366f1', '#84cc16', '#f97316', '#06b6d4', '#eab308', '#a855f7'];
 
         function renderCharts() {
             const _fyEl = document.getElementById("filterYear");
             const filterYearVal = (_fyEl && _fyEl.value != null && String(_fyEl.value).trim() !== "") ? String(_fyEl.value).trim() : "ALL";
-            const yearTokens = parseYearFilterTokens(filterYearVal);
+            const sinAnios = /^NONE$/i.test(filterYearVal);
+            const yearTokens = sinAnios ? [] : parseYearFilterTokens(filterYearVal);
             const esComparativo = yearTokens.length !== 1;
             const anioSeleccionado = esComparativo ? NaN : parseInt(yearTokens[0], 10);
             const aniosGrafico = yearTokens.length === 0 ? ANIOS_COMPARATIVOS.slice() : (esComparativo ? yearTokens.map(y => parseInt(y, 10)) : [anioSeleccionado]);
-            const rangoTexto = esComparativo ? (yearTokens.length === 0 ? "2024 vs 2025 vs 2026" : yearTokens.join(" vs ")) : `Año ${filterYearVal}`;
-            const etiquetaBadge = esComparativo ? (yearTokens.length === 0 ? "2024-2026" : yearTokens.join("-")) : `AÑO ${filterYearVal}`;
+            const rangoTexto = sinAnios ? "Sin años seleccionados" : (esComparativo ? (yearTokens.length === 0 ? "2024 vs 2025 vs 2026" : yearTokens.join(" vs ")) : `Año ${filterYearVal}`);
+            const etiquetaBadge = sinAnios ? "SIN AÑOS" : (esComparativo ? (yearTokens.length === 0 ? "2024-2026" : yearTokens.join("-")) : `AÑO ${filterYearVal}`);
 
             // Si el filtro de año esta en TODOS, los gráficos comparan 2024, 2025 y 2026.
             // Si se elige un año puntual, los gráficos muestran solo ese año.
             const filasComparativas = filteredData.filter(d => aniosGrafico.includes(d.ano));
-            const colorDeAnio = (yr) => COLORES_ANIO[yr] || COLOR_ANIO_DEFAULT;
+            const colorDeAnio = (yr) => COLORES_ANIO[yr] || COLORES_ANIO_EXTRA[Math.abs(parseInt(yr, 10) || 0) % COLORES_ANIO_EXTRA.length];
             // Año mostrado en el grafico 9 (Hospitalizados vs Confirmados por semana): en comparativo se usa el año mas reciente con datos
             const anioSerieHosp = esComparativo
                 ? (aniosGrafico.slice().reverse().find(yr => filasComparativas.some(d => d.ano === yr)) || aniosGrafico[aniosGrafico.length - 1])
                 : aniosGrafico[0];
 
             document.getElementById("titleChartTrianual").innerHTML = `<i class="fa-solid fa-chart-line text-[#10b981]"></i> Comparativa Interanual de Curvas de Tendencias - ${rangoTexto}`;
-            document.getElementById("titleChartMensual").innerText = `Casos por Año - ${esComparativo ? (yearTokens.length ? yearTokens.join(", ") : "2024, 2025 y 2026") : `Año ${filterYearVal}`}`;
+            document.getElementById("titleChartMensual").innerText = `Casos por Año - ${sinAnios ? "Sin años seleccionados" : (esComparativo ? (yearTokens.length ? yearTokens.join(", ") : "2024, 2025 y 2026") : `Año ${filterYearVal}`)}`;
             document.getElementById("titleChartSemanal").innerText = `Curva Epidemiológica Semanal - Notificados vs Confirmados - ${rangoTexto}`;
             document.getElementById("titleChartPatogenos").innerText = `Tipo De Exámenes por Año - ${rangoTexto}`;
             document.getElementById("titleChartResultados").innerText = `Resultados Clínicos por Año - ${rangoTexto}`;
@@ -4512,7 +4592,7 @@
             document.getElementById("titleChartHospitalizados").innerText = `Hospitalizados vs Confirmados por Semana - ${rangoTexto}`;
             document.getElementById("titleChartEnfClasif").innerText = `Clasificación por Enfermedad - ${rangoTexto}`;
             document.getElementById("titleChartOportunidad").innerText = `Oportunidad de Notificación - ${rangoTexto}`;
-            document.getElementById("titleChartDefunciones").innerText = `Defunciones por Edad y Sexo - ${esComparativo ? "Todos los Años" : `Año ${filterYearVal}`}`;
+            document.getElementById("titleChartDefunciones").innerText = `Defunciones por Edad y Sexo - ${sinAnios ? "Sin años seleccionados" : (esComparativo ? "Todos los Años" : `Año ${filterYearVal}`)}`;
 
             const chartTotalBadge = document.getElementById("chartTotalBadge");
             if (chartTotalBadge) {
@@ -5240,7 +5320,7 @@
                     const defProb = totalDef - defConf - defDesc;
                     const totalCasosFiltrados = filteredData.length;
                     const pctDefCasos = totalCasosFiltrados > 0 ? ((totalDef / totalCasosFiltrados) * 100).toFixed(1) : '0.0';
-                    const badgeDef = esComparativo ? 'TODOS LOS AÑOS' : `AÑO ${filterYearVal}`;
+                    const badgeDef = sinAnios ? 'SIN AÑOS' : (esComparativo ? 'TODOS LOS AÑOS' : `AÑO ${filterYearVal}`);
 
                     const labelTotalDef = document.getElementById("chartDefuncionesTotal");
                     if (labelTotalDef) {
@@ -5249,7 +5329,7 @@
                     const detalleDef = document.getElementById("chartDefuncionesDetalle");
                     if (detalleDef) {
                         detalleDef.textContent = totalDef > 0
-                            ? `${esComparativo ? 'Todos los años de la base' : 'Año ' + filterYearVal} · Defunciones / casos filtrados: ${pctDefCasos}% · Confirmadas: ${defConf} · Descartadas: ${defDesc}${defProb > 0 ? ' · Probables: ' + defProb : ''}`
+                            ? (sinAnios ? 'Sin años seleccionados' : `${esComparativo ? 'Todos los años de la base' : 'Año ' + filterYearVal} · Defunciones / casos filtrados: ${pctDefCasos}% · Confirmadas: ${defConf} · Descartadas: ${defDesc}${defProb > 0 ? ' · Probables: ' + defProb : ''}`)
                             : 'No hay defunciones registradas con los filtros seleccionados';
                     }
 
@@ -7356,7 +7436,7 @@
         const SALA_MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
         const SALA_MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
         const SALA_DX_COLORS = ['#4e79a7', '#f28e2b', '#9e9e9e', '#2ca02c', '#9467bd', '#17becf', '#8c564b', '#e377c2'];
-        const SALA_ANIO_COLORS = ['#1f77b4', '#dc2626', '#7f7f7f'];
+        const SALA_ANIO_COLORS = ['#1f77b4', '#dc2626', '#7f7f7f', '#2ca02c', '#9467bd', '#ff7f0e', '#17becf', '#e377c2', '#8c564b', '#bcbd22'];
         let salaGenerando = false;
 
         const SALA_CSS = `
@@ -8775,6 +8855,10 @@ body > div[style*="visibility: hidden"][style*="nowrap"] img{display:inline !imp
         }
         async function descargarSalaSituacionalPDF() {
             if (salaGenerando) return;
+            if (getYearFilterToken() === "NONE") {
+                showToast("Selecciona al menos un año en el filtro Años en Vigilancia", "warning");
+                return;
+            }
             salaGenerando = true;
             const btn = document.getElementById("btnDescargarSalaPDF");
             const prevHtml = btn ? btn.innerHTML : "";
